@@ -281,7 +281,7 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
     /* Columna "Contacto" del footer (pedido 2026-11-11): WhatsApp y mail. El número sale del que ya usa la tienda (página de Contacto y
        botón de WhatsApp: 5492915661062). El mail lo pasó el usuario el 2026-11-11 (EMAIL_TIENDA). */
     var WA_NUMERO = '5492915661062';
-    var EMAIL_TIENDA = 'contacto@panthera.com';   // dado por el usuario el 2026-11-11 ("contactoarrobapanthera.com"); antes se había puesto panthera@gmail.com
+    var EMAIL_TIENDA = 'shoppingpanthera@gmail.com';   // el mail de Contacto del pie, pasado por el usuario el 2026-11-17 (antes contacto@panthera.com)
     function contactoPie(footer) {
         var fila = footer.querySelector('.container > .row:first-child');
         if (!fila || fila.querySelector('.pnt-pie-contacto')) { return; }
