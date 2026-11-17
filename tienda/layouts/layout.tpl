@@ -108,7 +108,7 @@
 
         {# Panthera: estética nueva (franja de beneficios, navbar isla, footer y sección de redes).
            Va al final del head para ganarle al CSS de Lima. ⚠️ Preparado en local: NO subido todavía. #}
-        {% set panthera_v = '20261116l' %}
+        {% set panthera_v = '20261117a' %}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         {# Montserrat (2026-11-12): la carga marca.css con @font-face desde fonts.gstatic.com; antes Outfit + Libre Baskerville + Archivo #}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
