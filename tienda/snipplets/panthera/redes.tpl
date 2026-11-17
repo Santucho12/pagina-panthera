@@ -20,7 +20,8 @@
    ⚠️ Los videos de Kling traen la marca de agua "KlingAI 4.0" abajo a la derecha (no se retocó; ver PENDIENTES).
    ⚠️ Preparado en local: NO subido todavía. #}
 {% set pnt_ig = store.instagram ?: 'https://instagram.com/panthera.ok' %}
-{% set pnt_tk = store.tiktok ?: 'https://www.tiktok.com/@panthera.universe' %}
+{# TikTok de Panthera (pasado por el usuario el 2026-11-17): fijo, no el del panel #}
+{% set pnt_tk = 'https://www.tiktok.com/@panthera.universe.bb' %}
 {# Los círculos se ven en este orden: Disney, Novedades, Aritos, Charms, Pulseras, Collares. En el CELULAR solo se reproducen los que tienen la clave orden, siempre en ese orden y empezando por orden 1: Novedades, Disney, Charms, Aritos (pedido 2026-11-11). Pulseras y Collares no entran en la reproducción. #}
 {% set pnt_historias = [
     { orden: 2, img: 'historia-1.webp', nombre: 'Disney', red: 'TikTok', video: 'video-disney.mp4', video_circulo: 'video-disney-circulo.mp4', img_circulo: 'video-disney-circulo.webp' },
