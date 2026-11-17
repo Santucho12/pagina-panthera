@@ -1837,7 +1837,7 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
         cartel.innerHTML = '<span class="pnt-hero-cartel-cinta" aria-hidden="true">Hasta <b>50%</b> off</span>'
             + '<span class="pnt-hero-cartel-n" aria-hidden="true">5<em>años</em></span>'
             + '<span class="pnt-hero-cartel-t"><small>Panthera</small><b>Aniversario</b><i>Gracias por estos cinco años</i>'
-            + '<span class="pnt-hero-cartel-of"><span class="pnt-hero-cartel-btncaja"><a class="pnt-hero-cartel-btn" href="' + PNT_OFERTAS.url + '">Ver ofertas</a></span>'
+            + '<span class="pnt-hero-cartel-of"><span class="pnt-hero-cartel-btncaja"><a class="pnt-hero-cartel-btn" href="/todos-los-productos/?sort_by=created-descending">Ver ofertas</a></span>'   // (2026-11-17) pedido: "Ver ofertas" lleva a Todos los productos
             // "Hasta 50% off" rediseñado (pedido 2026-11-12): dos renglones, "HASTA" chiquito arriba y "50% OFF" grande, con una línea fina que lo separa del botón
             + '</span></span>';   // (2026-11-12) el "Hasta 50% off" de al lado del botón se pasó a la cinta de la esquina
         // (2026-11-12) "Ofertas" lleva a la página de Ofertas (sección "Página de Ofertas" al final de este archivo), ya no baja al carrusel

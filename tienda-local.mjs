@@ -267,6 +267,23 @@ function datosTienda(html) {
     return { store: { instagram: red('instagram'), tiktok: red('tiktok'), facebook: red('facebook'), whatsapp, cart_url: '/comprar/' } };
 }
 
+// Saca del HTML la <section id="..."> publicada (con sus <section> de adentro) y dice dónde estaba
+function quitaSeccion(html, id) {
+    const m = new RegExp(`<section\\b[^>]*\\bid="${id}"`).exec(html);
+    if (!m) { return null; }
+    const re = /<\/?section\b/g;
+    re.lastIndex = m.index + 1;
+    let nivel = 1, t;
+    while ((t = re.exec(html))) {
+        nivel += t[0] === '<section' ? 1 : -1;
+        if (nivel === 0) {
+            const fin = html.indexOf('>', t.index) + 1;
+            return { html: html.slice(0, m.index) + html.slice(fin), lugar: m.index };
+        }
+    }
+    return null;
+}
+
 function agregarSnipplets(html, esHome, esProducto) {
     for (const s of SNIPPLETS) {
         if (s.soloHome && !esHome) { continue; }
@@ -278,6 +295,11 @@ function agregarSnipplets(html, esHome, esProducto) {
         try {
             const fuente = fs.readFileSync(path.join(TEMA, s.plantilla), 'utf8');
             const salida = Twig.twig({ data: fuente, autoescape: true, rethrow: true }).render(datosTienda(html));
+            // (2026-11-17) Desde que el tema está publicado, la tienda YA trae estas secciones: se reemplaza la publicada por la local
+            // (si no, en la vista previa se veía todo dos veces y la de la tienda, vieja, primero).
+            const id = (/<section\b[^>]*\bid="([^"]+)"/.exec(salida) || [])[1];
+            const enTienda = id ? quitaSeccion(html, id) : null;
+            if (enTienda) { html = enTienda.html.slice(0, enTienda.lugar) + salida + enTienda.html.slice(enTienda.lugar); continue; }
             html = html.slice(0, lugar) + salida + html.slice(lugar);
         } catch (error) {
             console.log(`Aviso: ${s.plantilla} no se pudo renderizar: ${error.message}`);
