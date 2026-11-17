@@ -25,7 +25,7 @@
 {# Los círculos se ven en este orden: Disney, Novedades, Aritos, Charms, Pulseras, Collares. En el CELULAR solo se reproducen los que tienen la clave orden, siempre en ese orden y empezando por orden 1: Novedades, Disney, Charms, Aritos (pedido 2026-11-11). Pulseras y Collares no entran en la reproducción. #}
 {% set pnt_historias = [
     { orden: 2, img: 'historia-1.webp', nombre: 'Disney', red: 'TikTok', video: 'video-disney.mp4', video_circulo: 'video-disney-circulo.mp4', img_circulo: 'video-disney-circulo.webp' },
-    { orden: 1, img: 'video-novedades.webp', nombre: 'Novedades', red: 'TikTok', video: 'video-novedades.mp4', video_circulo: 'video-novedades-circulo.mp4', img_circulo: 'video-novedades-circulo.webp' },
+    { orden: 1, img: 'historia-6.webp', nombre: 'Novedades', red: 'TikTok', video_circulo: 'video-redes-circulo.mp4', img_circulo: 'video-redes-circulo.webp' },
     { orden: 4, img: 'historia-2.webp', nombre: 'Aritos', red: 'Instagram', video: 'video-aritos.mp4', video_circulo: 'video-aritos-circulo.mp4', img_circulo: 'video-aritos-circulo.webp' },
     { orden: 3, img: 'historia-3.webp', nombre: 'Charms', red: 'TikTok', video: 'video-charms.mp4', video_circulo: 'video-charms-circulo.mp4', img_circulo: 'video-charms-circulo.webp' },
     { img: 'historia-4.webp', nombre: 'Pulseras', red: 'Instagram', video: 'video-pulseras.mp4', video_circulo: 'video-pulseras-circulo.mp4', img_circulo: 'video-pulseras-circulo.webp' },
