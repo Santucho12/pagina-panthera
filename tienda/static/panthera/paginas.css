@@ -1061,3 +1061,7 @@ html .template-product .js-addtocart-placeholder.btn-primary { color: var(--pnt-
     footer.js-footer > .container > .row:first-child > :has(.newsletter) { order: 1 !important; margin-top: 0 !important; }
     footer.js-footer > .container > .row:first-child > :has(a[href^="mailto"], a[href^="tel"]):not(:has(.newsletter)) { order: 2 !important; margin-top: 28px !important; }
 }
+
+/* g) (2026-11-17) "Ocultá las tarjetas y métodos de pago en el footer": sin los logos de pagos y envíos (deja sin efecto el ítem 106 de marca.css). */
+footer .footer-payments-shipping-logos { display: none !important; }
+footer.js-footer > .container > .row:has(> .footer-payments-shipping-logos) { display: none !important; }
