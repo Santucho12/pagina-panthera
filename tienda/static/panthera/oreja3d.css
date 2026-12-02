@@ -117,8 +117,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:
 .flecha.izq{left:10px}.flecha.der{right:12px}
 
 /* Tarjeta: como las de "Los más elegidos" (foto sin marco, sello blanco, descuento rosa, botón negro, nombre en mayúsculas, precios) */
-.card{position:relative;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;border:0;background:none;padding:0;text-align:left;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
-.card-f{position:relative;display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;transition:background-color .35s}
+.card{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-width:0;border:0;background:none;padding:0;text-align:left;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+.card-f{position:relative;display:block;width:100%;height:0;padding-bottom:100%;/* (2026-11-24) Safari viejo (iPhone 13 Pro, iOS < 26) pone de fábrica align-items:flex-start en los <button>: la tarjeta es un botón y este cuadro (solo tiene la foto, absoluta) quedaba con 0 de ancho y sin foto. Por eso width:100% y align-items:stretch en .card. Probado con WebKit 16 (Playwright 1.27.1). */ border-radius:14px;overflow:hidden;transition:background-color .35s}
 .card-f img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain;transition:transform .55s var(--curva),opacity .3s;-webkit-user-drag:none}
 .card-f img.cg{opacity:0}
 .card:hover .card-f img{transform:scale(1.05)}
@@ -127,6 +127,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:
 .card.arrastra .card-f{opacity:.35}
 .ult{position:absolute;left:6px;top:7px;padding:4px 8px;border-radius:999px;background:#fff;color:var(--fg);font-size:8.5px;font-weight:700;letter-spacing:.08em;line-height:1.2;text-transform:uppercase;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none}
 .off{position:absolute;right:6px;top:7px;padding:4px 8px;border-radius:999px;background:var(--rosa);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.02em;line-height:1.2;pointer-events:none}
+/* (2026-11-23) pares: se vende el par (va uno en la oreja del armador; el otro, en la otra) */
+.par{position:absolute;left:6px;bottom:7px;padding:4px 8px;border-radius:999px;background:#fff;color:var(--fg);font-size:8.5px;font-weight:700;letter-spacing:.06em;line-height:1.2;text-transform:uppercase;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none}
 .mas{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fg);color:#fff;transition:transform .25s,background-color .25s,color .25s}
 .mas svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;transition:transform .4s var(--resorte)}
 .card:hover .mas{transform:scale(1.06)}
@@ -275,6 +277,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:
 .card .mas svg{width:9px;height:9px}
 .card .ult{left:4px;top:5px;padding:3px 6px;font-size:7.5px}
 .card .off{transform-origin:top right;scale:.85}
+.card .par{left:4px;bottom:5px;padding:3px 6px;font-size:7.5px}
 /* Filtro: un botón que abre la lista de temas (pedido 2026-11-11) */
 .filtro{position:relative;margin-top:14px}
 .filtro-b{display:inline-flex;align-items:center;gap:8px;border:0;padding:9px 16px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--linea-2);font-size:12.5px;font-weight:600;color:var(--fg);transition:background-color .3s,box-shadow .3s}
@@ -535,6 +538,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:
 @media (max-width:699px){.stage{height:clamp(330px,calc(var(--pnt-vh,1vh)*62),560px)}}
 /* (2026-11-16) "El 59 mejor": celular 59 %. */
 @media (max-width:699px){.stage{height:clamp(320px,calc(var(--pnt-vh,1vh)*59),530px)}}
+/* (2026-11-18, a mano) "Menos zoom, desde más lejos, pero recortá la altura: apenas abajo y apenas arriba de la oreja": celular con el
+   escenario apaisado (ancho / 1,42, ~259 px; "un poco más cerca": era 1,54) y en oreja.tpl focoM [1400,1290] + altoM 1300 (pedido: "bajá el encuadre y aumentá el zoom") ("le quitaste demasiado zoom": era 1660) (de apenas arriba de la oreja a apenas debajo de
+   los aritos que cuelgan, y se ve más ancho de la foto). Repetirlo si se regenera con construye_tienda.py. */
+@media (max-width:699px){.stage{height:auto;aspect-ratio:1.42}}
 /* (2026-11-16, a mano) "Deslizá" en celular, copia de armar3d.css */
 .desliza{display:none}
 @keyframes desliza-empuje{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}

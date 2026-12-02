@@ -131,7 +131,7 @@ function muestraLupa(info) {
   clearTimeout(lupaEspera); l.hidden = false;
   var c = AR[info.k];
   $('lupa-t').textContent = c.cat; $('lupa-n').textContent = c.n;
-  $('lupa-d').textContent = (c.tipo === 'cuff' ? 'Ear cuff · sin perforación' : 'Aro solitario · se vende por unidad') + ' · ' + NOMBRE[info.hueco].toLowerCase() + (c.st === 1 ? ' · última unidad' : '');
+  $('lupa-d').textContent = (c.tipo === 'cuff' ? 'Ear cuff · sin perforación' : 'Aro solitario · se vende por unidad' + ' · ' + NOMBRE[info.hueco].toLowerCase()) + (c.st === 1 ? ' · última unidad' : '');
   $('lupa-p').innerHTML = precios(c.p, c.a); sacar.dataset.k = info.k;
   void l.offsetWidth; l.classList.add('ve');
   try { $('lupa-x').focus({ preventScroll: true }); } catch (e) {}

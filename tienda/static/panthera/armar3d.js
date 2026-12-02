@@ -23,6 +23,9 @@ raiz.appendChild(molde.content.cloneNode(true));
   link.addEventListener('load', listo); link.addEventListener('error', listo); setTimeout(listo, 4000);
   try { if (link.sheet && link.sheet.cssRules.length) listo(); } catch (e) {}
 })();
+// (2026-11-30, pedido del usuario) Charms apenas más chicos que no van con ninguna de las pulseras que hay hoy: no se muestran en el armador.
+// Palito silver, Corazón pink mini, Medalla infinito, Love multicolor, Sol reluciente, Estrellita pink y Brújula.
+var NO_VAN = ['pali', 'cpin', 'medi', 'lmul', 'solr', 'estr', 'bruj'];
 function leeDatos() {   // los datos los escribe armar.tpl en dos listas escondidas (ver ahí cómo actualizarlos)
   // (2026-11-15, pedido: "si un arito o pulsera o charm no está disponible (no hay stock), no debe aparecer") Los charms sin stock y las
   // pulseras sin ningún talle con stock no se arman: no aparecen en la lista, ni de entrada en la pulsera, ni en el 3D. Los talles sin stock
@@ -38,7 +41,7 @@ function leeDatos() {   // los datos los escribe armar.tpl en dos listas escondi
   var temaDe = {};      // tema y forma de TODOS (también los sin stock): para elegir el reemplazo de uno de entrada que se agotó
   charms.forEach(function (c) { temaDe[c.k] = { cat: c.cat, tipo: c.tipo }; });
   return {
-    charms: charms.filter(function (c) { return c.st > 0 && !agotados[c.k]; }),
+    charms: charms.filter(function (c) { return c.st > 0 && !agotados[c.k] && NO_VAN.indexOf(c.k) < 0; }),
     bases: Array.prototype.map.call(raiz.querySelectorAll('[data-a3-bases] li'), function (li) {
       var d = li.dataset;
       return { k: d.k, n: d.n, id: d.id, p: num(d.p), a: num(d.a), img: d.img, cierre: d.cierre, desc: d.desc, rad: num(d.rad),
@@ -74,6 +77,22 @@ var REDUCE = false;      // anima siempre, aunque la compu pida "movimiento redu
 host.classList.add('anima');
 var FINO = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
 var MAX = 15;
+// (2026-11-26) descuento por transferencia: el de la tienda (era 30 % fijo; la tienda pasó a 10 %). Se saca de las tarjetas de la página
+// (precio vs. precio con transferencia que manda Tiendanube); si no hay ninguna, 10 %.
+var TRANSF = (function () {
+  var pct = 10;
+  try {
+    var els = document.querySelectorAll('[data-variants]');
+    for (var i = 0; i < els.length; i++) {
+      var vs = JSON.parse(els[i].getAttribute('data-variants') || '[]');
+      for (var j = 0; j < vs.length; j++) {
+        var p = vs[j].price_number, s = String(vs[j].price_with_payment_discount_short || '').replace(/[^\d,]/g, '').replace(',', '.'), t = parseFloat(s);
+        if (p > 0 && t > 0 && t <= p) { pct = Math.round((1 - t / p) * 100); i = els.length; break; }
+      }
+    }
+  } catch (e) {}
+  return 1 - pct / 100;
+})();
 var fmt = function (n) { return '$' + Math.round(n).toLocaleString('es-AR'); };
 var fmtc = function (n) {    // como las cuotas de la tienda: con centavos solo si hacen falta ("$24.293,33")
   var e = Math.floor(n + 1e-9), c = Math.round((n - e) * 100); if (c === 100) { e++; c = 0; }
@@ -82,7 +101,7 @@ var fmtc = function (n) {    // como las cuotas de la tienda: con centavos solo 
 var TARJETA = '<svg viewBox="0 0 20 14" aria-hidden="true"><rect x=".75" y=".75" width="18.5" height="12.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="3.6" width="18" height="2.2" fill="currentColor"/></svg>';
 function precios(p, a, chico) {   // el bloque de precios de las tarjetas de la tienda (marca.css sección 10)
   return '<span class="p-lista">' + (a > p ? '<s>' + fmt(a) + '</s>' : '') + '<span class="ah">Ahora </span>' + fmt(p) + '</span>' +
-    '<span class="p-transf"><b>' + fmt(p * 0.7) + '</b><span>Con transferencia</span></span>' +
+    '<span class="p-transf"><b>' + fmt(p * TRANSF) + '</b><span>Con transferencia</span></span>' +
     (chico ? '' : '<span class="p-cuotas">' + TARJETA + '<span>3 cuotas sin interés de ' + fmtc(p / 3) + '</span></span>');
 }
 var $ = function (id) { return raiz.getElementById(id); };
@@ -143,8 +162,18 @@ st.metal = '';
 $('chips').insertAdjacentHTML('beforeend', '<span class="chips-sep">Metal</span>' + METALES.map(function (m, i) {
   return '<button type="button" class="chip" data-m="' + m[0] + '" aria-pressed="' + (i === 0) + '">' + m[1] + '</button>';
 }).join(''));
+// (2026-11-30, pedido del usuario) Combinaciones que no entran: la pulsera "Silver Flower" es apenas más grande y estos charms apenas más
+// chicos. Con esa pulsera elegida estos charms no se muestran; con alguno de ellos elegido, esa pulsera no se muestra.
+var NO_COMBINAN = {};   // (2026-11-30) vacío: esos 7 charms ya no se muestran con ninguna pulsera (NO_VAN, en leeDatos)
+function noCombina(base, k) { return !!(NO_COMBINAN[base] && NO_COMBINAN[base].indexOf(k) > -1); }
+function aplicaCompat() {
+  $$('.base').forEach(function (el) {
+    el.hidden = el.dataset.b !== st.base && st.sel.some(function (k) { return noCombina(el.dataset.b, k); });
+  });
+}
 function aplicaFiltros() {
-  $$('.card').forEach(function (el) { el.hidden = (!!st.filtro && el.dataset.cat !== st.filtro) || (!!st.metal && el.dataset.me !== st.metal); });
+  $$('.card').forEach(function (el) { el.hidden = (!!st.filtro && el.dataset.cat !== st.filtro) || (!!st.metal && el.dataset.me !== st.metal) || noCombina(st.base || BASE_VISTA, el.dataset.k); });
+  aplicaCompat();
   var t = [st.filtro, st.metal ? (st.metal === 'oro' ? 'Dorado' : 'Plateado') : ''].filter(Boolean).join(' · ');
   $('filtro-t').textContent = t || 'Filtrar'; $('filtro-b').classList.toggle('activo', !!t);
 }
@@ -174,8 +203,25 @@ function pideFotos() {
   if (pideFotos.ya) return; pideFotos.ya = true;
   var ims = Array.prototype.slice.call($('tira').querySelectorAll('img[data-src]'));
   if (!('IntersectionObserver' in window)) { ims.forEach(ponFoto); return; }
-  fotosIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) ponFoto(e.target); }); }, { root: $('tira'), rootMargin: '600px' });
+  fotosIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting || e.intersectionRatio > 0) ponFoto(e.target); }); }, { root: $('tira'), rootMargin: '600px' });
   ims.forEach(function (im) { fotosIO.observe(im); });
+  // (2026-11-24) Respaldo por medidas: en algunos celulares (Safari viejo) el IntersectionObserver con root dentro del Shadow DOM
+  // nunca avisaba y las tarjetas quedaban sin foto. Cada 1,5 s (y al deslizar la tira) se ponen las que están cerca de la tira.
+  var tira = $('tira'), pend = false;
+  function revisa() {
+    pend = false;
+    var quedan = tira.querySelectorAll('img[data-src]'); if (!quedan.length) { clearInterval(reloj); return; }
+    var tr = tira.getBoundingClientRect();
+    if (tr.bottom < -800 || tr.top > innerHeight + 800) return;
+    Array.prototype.forEach.call(quedan, function (im) {
+      var r = im.getBoundingClientRect(); if (!r.width && !r.height) return;
+      if (r.right > tr.left - 600 && r.left < tr.right + 600 && r.bottom > tr.top - 600 && r.top < tr.bottom + 600) ponFoto(im);
+    });
+  }
+  function pronto() { if (!pend) { pend = true; requestAnimationFrame(revisa); } }
+  var reloj = setInterval(revisa, 1500);
+  tira.addEventListener('scroll', pronto, { passive: true });
+  addEventListener('scroll', pronto, { passive: true });
 }
 $('bases').innerHTML = DATA.bases.map(function (b) {
   return '<button type="button" class="base" data-b="' + b.k + '" aria-pressed="' + (b.k === st.base) + '" aria-label="Pulsera ' + b.n + '" title="' + b.n + '"><img src="' + b.img + '" alt=""></button>';
@@ -204,7 +250,7 @@ var FL_IZQ = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', FL_DER
 function pintaResumen(late) {
   var b = st.base ? BA[st.base] : null, t = b ? b.p : 0, a = b ? b.a : 0, n = st.sel.length;
   st.sel.forEach(function (k) { t += CH[k].p; a += CH[k].a; });
-  $('t-lista').innerHTML = (a > t ? '<s>' + fmt(a) + '</s>' : '') + 'Ahora ' + fmt(t); rueda($('t-tr'), t * 0.7, late); $('t-cuota').textContent = fmtc(t / 3);
+  $('t-lista').innerHTML = (a > t ? '<s>' + fmt(a) + '</s>' : '') + 'Ahora ' + fmt(t); rueda($('t-tr'), t * TRANSF, late); $('t-cuota').textContent = fmtc(t / 3);
   var partes = [];
   if (b) partes.push('Pulsera' + (st.talle ? ' ' + st.talle : ''));
   if (n) partes.push(n + (n === 1 ? ' charm' : ' charms'));
@@ -213,13 +259,13 @@ function pintaResumen(late) {
   $('cuenta').textContent = n; $('cuenta-l').textContent = n === 1 ? 'charm' : 'charms';
   $('lista').innerHTML = st.sel.map(function (k, i) {
     var c = CH[k];
-    return '<li><img src="' + c.img + '" alt=""><span class="n">' + c.n + '<small>' + fmt(c.p) + ' · <i>' + fmt(c.p * 0.7) + ' c/ transf.</i></small></span><span class="acc">' +
+    return '<li><img src="' + c.img + '" alt=""><span class="n">' + c.n + '<small>' + fmt(c.p) + ' · <i>' + fmt(c.p * TRANSF) + ' c/ transf.</i></small></span><span class="acc">' +
       '<button type="button" data-mover="' + k + '" data-d="-1" aria-label="Mover ' + c.n + ' a la izquierda"' + (i === 0 ? ' disabled' : '') + '>' + FL_IZQ + '</button>' +
       '<button type="button" data-mover="' + k + '" data-d="1" aria-label="Mover ' + c.n + ' a la derecha"' + (i === n - 1 ? ' disabled' : '') + '>' + FL_DER + '</button>' +
       '<button type="button" data-quitar="' + k + '" aria-label="Sacar ' + c.n + '">' + CRUZ + '</button></span></li>';
   }).join('');
   $('vacia').hidden = n > 0; $('orden').hidden = n < 2; $('vacio').hidden = n > 0 || !G || st.intro;
-  $('b-total').textContent = fmt(t); rueda($('b-tr'), t * 0.7, late);
+  $('b-total').textContent = fmt(t); rueda($('b-tr'), t * TRANSF, late);
   $('paso3').hidden = true;      // "Tu combinación" no se muestra (pedido 2026-11-11); la lista se sigue armando escondida
   $$('.card').forEach(function (el) { el.setAttribute('aria-pressed', String(st.sel.indexOf(el.dataset.k) > -1)); });
   if (late) {
@@ -285,12 +331,12 @@ function agregar(k, desde, i) {
   st.ejemplo = false;
   if (st.sel.length >= MAX) { toast('En este prototipo entran hasta ' + MAX + ' charms'); return; }
   if (typeof i === 'number') st.sel.splice(i, 0, k); else st.sel.push(k);
-  pintaResumen(true); if (G) G.agregar(k, desde);
+  pintaResumen(true); aplicaFiltros(); if (G) G.agregar(k, desde);
 }
 function quitar(k, conDeshacer) {
   var i = st.sel.indexOf(k); if (i < 0) return;
   st.ejemplo = false;
-  st.sel.splice(i, 1); pintaResumen(true); if (G) G.quitar(k);
+  st.sel.splice(i, 1); pintaResumen(true); aplicaFiltros(); if (G) G.quitar(k);
   if (conDeshacer !== false) toast('Sacaste ' + CH[k].n, function () { agregar(k, null, i); });
 }
 // (2026-11-15) Sin stock = no aparece (pedido: "si un arito o pulsera o charm no está disponible (no hay stock), no debe aparecer"). Lo que
@@ -367,7 +413,7 @@ $('bases').addEventListener('click', function (e) {
   var antes = st.talle, primera = !st.base;
   st.base = b.dataset.b; $('paso1').classList.remove('pide');
   $$('.base').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-  pintaTalles(); pintaResumen(true);
+  pintaTalles(); pintaResumen(true); aplicaFiltros();
   if (G) { G.cambiaBase(); if (st.talle !== antes) G.talle(cm(st.talle)); }
   muestraBase(antes && st.talle !== antes ? 'Esta no tiene el talle ' + antes + ' con stock: pasamos al ' + st.talle : BA[st.base].desc);
   ['base-n', 'base-d', 'base-s'].concat(primera ? ['paso2'] : []).forEach(function (id) { var el = $(id); el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); });
@@ -475,7 +521,7 @@ function pide(id, msg) {
   });
 })();
 
-pintaTalles(); pintaResumen(); pintaHint();
+pintaTalles(); pintaResumen(); pintaHint(); aplicaFiltros();
 // Scroll suave (estilo Lenis) adentro de las columnas que se desplazan solas (lista de charms y panel; pedido 2026-11-11).
 // Arreglo 2026-11-12 ("a veces el scroll se vuela y salta para arriba y abajo", sobre todo en la columna derecha): antes tenían
 // data-lenis-prevent fijo y, al llegar al tope, la rueda seguía con el scroll NATIVO de la página mientras Lenis se movía: los dos
@@ -630,6 +676,13 @@ function cargaScript(url, global) {
 var CONTORNOS = host.getAttribute('data-contornos') || '';
 // Lo que va a hacer falta se empieza a bajar apenas carga la página (solo la descarga: no frena nada), así al terminar la intro
 // del inicio ya está. Con ahorro de datos o 2G, o con la pestaña en segundo plano, no se adelanta nada.
+// (2026-11-18, "el video del hero tarda demasiado, sobre todo en mobile") espera a que el video del hero arranque (marca.js pone
+// html.pnt-hero-andando); fuera del inicio, o pasados 12 s, enseguida
+function trasHero(fn) {
+  var c = document.documentElement.classList;
+  if (!c.contains("pnt-hero-video") || c.contains("pnt-hero-andando") || performance.now() > 12000) { fn(); return; }
+  setTimeout(function () { trasHero(fn); }, 200);
+}
 function adelantaDescargas() {
   if (!importa || !ESCENA || P3.ahorra() || document.hidden) return;
   var pon = function (rel, href, as) {
@@ -687,7 +740,7 @@ function ubicaTotal() {      // compu: tarjeta abajo a la derecha del escenario 
 }
 ubicaTotal(); if (mTotal.addEventListener) mTotal.addEventListener('change', ubicaTotal);
 if ('IntersectionObserver' in window) {
-  adelantaDescargas();
+  trasHero(adelantaDescargas);      // (2026-11-18) en el inicio, recién cuando el video del hero ya anda: three.js (736 KB) le peleaba la red y el procesador
   P3.temprano(function () { adelanta = true; pideThree(); arma(); pideFotos(); });      // (2026-11-15) las fotos de las tarjetas también, apenas carga el inicio: al llegar bajando rápido aparecían vacías ~0,9 s      // terminó la intro del inicio: se adelanta el armado
   new IntersectionObserver(function (es) {
     cerca = es[es.length - 1].isIntersecting;

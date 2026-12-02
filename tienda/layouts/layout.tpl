@@ -108,7 +108,7 @@
 
         {# Panthera: estética nueva (franja de beneficios, navbar isla, footer y sección de redes).
            Va al final del head para ganarle al CSS de Lima. ⚠️ Preparado en local: NO subido todavía. #}
-        {% set panthera_v = '20261117a' %}
+        {% set panthera_v = '20261201a' %}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         {# Montserrat (2026-11-12): la carga marca.css con @font-face desde fonts.gstatic.com; antes Outfit + Libre Baskerville + Archivo #}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -117,6 +117,8 @@
         <link rel="stylesheet" href="{{ 'panthera/secciones.css' | static_url }}?v={{ panthera_v }}" />
         {# Panthera: arreglos de las páginas internas (revisión completa, 2026-11-12) #}
         <link rel="stylesheet" href="{{ 'panthera/paginas.css' | static_url }}?v={{ panthera_v }}" />
+        {# Panthera: NAVIDAD (2026-12-01): hero con la foto, cartel de la promo, nieve, luces, copos y sorpresas. Para sacarlo: esta línea y la de navidad.js #}
+        <link rel="stylesheet" href="{{ 'panthera/navidad.css' | static_url }}?v={{ panthera_v }}" />
 
     </head>
     <body class="{% if customer %}customer-logged-in{% endif %} template-{{ template | replace('.', '-') }}">
@@ -261,11 +263,13 @@
         {# Panthera: lo que se mueve en las secciones nuevas del inicio (aparecer al bajar y el acordeón de cuidados) #}
         <script src="{{ 'panthera/secciones.js' | static_url }}?v={{ panthera_v }}" defer></script>
         <script src="{{ 'panthera/paginas.js' | static_url }}?v={{ panthera_v }}" defer></script>
+        {# Panthera: NAVIDAD (2026-12-01): nieve, bolas del hero y sorpresas cada tanto (gorrito, bastón, regalo…) #}
+        <script src="{{ 'panthera/navidad.js' | static_url }}?v={{ panthera_v }}" defer></script>
         {% if template == 'home' %}
             {# Panthera: "Armá tu pulsera" en 3D (three.js se pide recién cuando la sección se acerca) #}
             <script src="{{ 'panthera/armar3d.js' | static_url }}?v={{ panthera_v }}" defer></script>
             {# Panthera: "Armá tu oreja" en 3D (igual: three.js y la escena se piden recién cerca de la sección) #}
-            <script src="{{ 'panthera/oreja3d.js' | static_url }}?v=20261116l" defer></script>
+            <script src="{{ 'panthera/oreja3d.js' | static_url }}?v=20261126a" defer></script>
         {% endif %}
     </body>
 </html>

@@ -46,6 +46,9 @@ Mismo flujo que `../Pagina web BS23` (ahí sí se sube; acá no).
 - **Excepción de WhatsApp (pedida el 2026-11-09):** el botón flotante y el cartel de WhatsApp (sección 6 de `marca.css`)
   usan los verdes de WhatsApp como Signos/BS23 (#25D366, cabecera #075E54, respuesta verde claro, tildes azules).
   Se probó la cabecera en rosa y el usuario pidió volver al verde.
+- **Excepción de Navidad (pedida el 2026-12-01, con imágenes de referencia):** los dibujos navideños (arbolito, bastón, chupetín, caramelo,
+  gorro de Papá Noel) van con sus colores de siempre (rojo, verde, blanco). Solo esos dibujos (variables `--pnt-ic-*` de navidad.css); el
+  resto de lo navideño (nieve, bolas, moño, cartel) va con la paleta. Ver "🎄 Navidad" al final.
 
 Tokens al principio de `tienda/static/panthera/marca.css` (--pnt-rosa, --pnt-dorado, --pnt-*-hover, --pnt-blanco,
 --pnt-texto, --pnt-gris). Nunca inventar tonos. Al copiar algo de Signos o BS23, traducir sus colores a estos.
@@ -160,8 +163,7 @@ Van después de "No los dejes escapar" y antes de "Seguinos en redes". Archivos:
   "Conocenos", botones "Cómo llegar" y WhatsApp, y una fila de datos (Bahía Blanca · Horario · WhatsApp). El horario "10:00 a 21:00 hs"
   lo pasó el usuario el 2026-11-11 (sin días: no se agregan; ver el comentario en conocenos.tpl). El video (`static/panthera/conocenos/video-local.mp4`, 720×900, sin audio, y su póster
   `poster-local.webp`) es el de Kling "cómo llegar" recortado a 4:5, para dejar afuera la marca de agua, y cortado antes de la bolsa,
-  que traía "viajes.inolvidables" escrito. Se reproduce solo mientras se ve. **Dirección CONFIRMADA (2026-11-12): Av. Alberto
-  Pedro Cabrera 2153** (la que usan Contacto, "Conocenos" y el pie). El punto de retiro del admin dice "Sarmiento 2153": lo corrige Panthera.
+  que traía "viajes.inolvidables" escrito. Se reproduce solo mientras se ve. **Dirección (decisión del usuario 2026-11-17, reemplaza la de Cabrera): SARMIENTO 2153** (Bahía Blanca Plaza Shopping) en todos lados, y **Monte Hermoso NO va** (sacado de Contacto, "Nuestros locales" y textos). La página de Contacto la escribe fija (contact-links.tpl + paginas.js 1b) porque el panel todavía dice "Av. Alberto Pedro Cabrera 2153 - Dorrego 286, Monte Hermoso": corregirlo en el panel (Información de contacto). **TikTok: siempre @panthera.universe.bb.**
 
 ## ✨ Entradas tipo Apple en el inicio (pedido 2026-11-12)
 marca.js sección 13 + marca.css sección 18: al cargar, la navbar baja pieza por pieza y el texto del cartel del aniversario
@@ -258,7 +260,8 @@ principio) → una sola carga; (2) si igual se entra sin orden, la recarga la ha
   rosa, autor abajo con círculo rosa con la inicial. Respaldo: `respaldos/2026-11-12-ficha-antes-de-resenas-y-anchos/`.
 - **Flechas A LOS COSTADOS** de las reseñas y de "Te va a interesar" (por fuera de las tarjetas, centradas; en celu no hay). Las de
   "Te va a interesar" son las de Swiper movidas a `.products-section-container` (`.pnt-rel-flechas`), con el mismo estilo que las reseñas.
-- **Reseñas de muestra** (solo localhost) en rioplatense, variadas, con "hace X días". En la tienda real se ven las de verdad.
+- **Reseñas de muestra** en rioplatense, variadas, con "hace X días": ver "⭐ Reseñas de muestra por tipo de producto" más abajo
+  (dónde se ven lo decide `PNT_RESENAS` al principio de marca.js; hoy en 2 = también en la tienda publicada).
 - **Descripción SIEMPRE como desplegable** (también las simples, de párrafos sueltos). **Sin "Compartir"** (`.social-share`).
 - **Foto principal un 12 % más chica** dentro de su cuadro (`scale` en `.js-product-slide-link`; en la imagen se sumaba al transform
   que la centra y la corría). El cuadro toma el color del borde de la foto (`fondoFotos`), así no se ve un recuadro.
@@ -365,7 +368,7 @@ cierra, la tanda se corta ("Connection closed").
 - Lo que va en el panel de Tiendanube (SEO, tildes de envíos, envío gratis $150.000 vs $90.000, dirección Cabrera vs Sarmiento, subir
   favicon e imagen, nombres/SKU, comentarios FB, "creado con Tiendanube", guía de talles, opciones sin diseño): **PARA-PANTHERA.md**.
 - **Decisiones del usuario sobre PARA-PANTHERA (2026-11-12):** envío gratis desde **$150.000** (se corrige en el admin el texto de $90.000);
-  dirección **Av. Alberto Pedro Cabrera 2153**; **sí** limpiar los nombres y pasar el número al SKU (99) y **sí** apagar los comentarios
+  dirección ~~Av. Alberto Pedro Cabrera 2153~~ → **Sarmiento 2153** (2026-11-17); **sí** limpiar los nombres y pasar el número al SKU (99) y **sí** apagar los comentarios
   de Facebook (104), los dos en el admin; **no** sacar "creado con Tiendanube" (112); **no** hace falta guía de talles (105); 103 ok.
 
 ## 💎 Realismo de los dos armadores (pedido 2026-11-14: "hacerlo más real todavía… realizá todo") — no deshacer
@@ -577,3 +580,220 @@ reales (`Input.dispatchTouchEvent`; `synthesizeScrollGesture` NO mueve la págin
   roja con "Ahorrás" (`.pnt-es-oferta`; ids de `/ofertas/` en `window.PNT_OF_IDS`, caché 30 min `pnt-of-ids-v1`, final de marca.js). La fila "Ahorrás"
   se arma en todas las tarjetas con precio anterior y se esconde si no es oferta (`.pnt-mv-con-ahorro`). **Sin stock no se muestra** (paginas.css 21 m,
   y mvCarrusel saca esas tarjetas).
+
+## 🎬 Video del hero sin espera (2026-11-18, pedido: "el video del hero tarda demasiado, sobre todo en mobile") — publicado
+- El video lo arma un `<script>` chico al principio de `.section-slider-home` (`snipplets/home/home-section-switch.tpl`, caja
+  `.pnt-hero-v[data-pnt-temprano]`, con `autoplay`), mientras el navegador todavía lee la página (1 MB). `heroVideo()` de marca.js usa esa caja y
+  le suma cartel, oscurecido y pausa; si no está (la vista previa no usa los .tpl), la arma como antes.
+- three.js y el armado temprano de los 3D esperan a `html.pnt-hero-andando` (12 s como mucho): `trasHero` en armar3d.js / oreja3d.js
+  (oreja3d.js a mano: repetirlo si se regenera) y `esperaHero` en secciones.js.
+- Medido en la tienda real con celular simulado (4G, CPU ×4): arranca a los ~2,8 s (antes ~13,5 s). Respaldo: `respaldos/2026-11-18-antes-de-hero-temprano/`.
+- Video de "Visitanos" (2026-11-17): el mp4 traía un cuadro congelado de 1,2 s; se corrigió la duración de esos cuadros (sin recodificar).
+- (2026-11-18, publicado) Video del hero a **0,954×** (era 1,06; "un 10 % más lento"): marca.js y el script temprano de home-section-switch.tpl.
+- (2026-11-18, publicado) **Armá tu oreja en celular**: escenario apaisado (`aspect-ratio:1.42`, última regla de oreja3d.css, a mano) y en oreja.tpl
+  `focoM [1400,1290]`, `altoM 1300` (más cerca y encuadrado abajo: la parte de arriba de la oreja queda afuera; los aritos que cuelgan entran).
+  Ojo: con el escenario más alto que ancho (aspecto < 0,9) manda `altoCel`/`focoCel`, no `altoM`. Prueba: captura del escenario en 390×745.
+- (2026-11-18, publicado) **Videos del celular de "Seguinos en redes"**: `transform: scale(1.08)` desde arriba (paginas.css 22): la marca de agua
+  "KlingAI 4.0" (los ~50 px de abajo de cada video) queda afuera. Respaldo de lo anterior: `respaldos/2026-11-18-antes-de-aritos-video-redes/`.
+- (2026-11-18, publicado) **Hero de celular con video NUEVO**: `hero/video-hero-m2.mp4` + `.webp` (Kling "Quiero que…" de Descargas, 10 s, 720×1200,
+  sin audio, sin la marca de agua: se recortaron los 120 px de abajo; 1,6 MB). Hecho SIN ffmpeg (acá no se puede correr): Chrome con WebCodecs
+  (VideoEncoder H.264) + un armador de mp4 propio. El viejo (`video-hero-m`) sigue en la tienda sin usar. Respaldo: `respaldos/2026-11-18-antes-de-video-hero-celu-nuevo/`.
+- (2026-11-18, publicado, REEMPLAZA a video-hero-m2) Pedido: "el video en el hero de mobile a **máxima calidad** y en **1.1 de velocidad**". Celular usa
+  `hero/video-hero-m3.mp4`: el ORIGINAL de Kling sin recodificar (1080×1920, ~20 MB; el m2 de 720 px / 1,6 MB "le bajaste la calidad, no quiero
+  eso"). La marca de agua la esconde paginas.css 23 (`scale: 1.06` desde arriba, solo ese video en celular). Velocidad: celular 1,1, compu 0,954
+  (marca.js `VEL` y el script temprano). Si alguna vez se quiere menos peso, hay una versión de 1080 px y ~12 MB en el historial de esta charla
+  (no guardada en el repo). Respaldo: `respaldos/2026-11-18-antes-de-video-hero-celu-original/`.
+- (2026-11-18, publicado) **"Volvé al video que había antes"**: el hero de celular vuelve a `video-hero-m` (el vertical de 4 s) a 0,954× como la compu.
+  m2 y m3 quedan en la tienda y en `tienda/static/panthera/hero/` sin usar; se sacó paginas.css 23. Respaldo: `respaldos/2026-11-18-antes-de-volver-al-video-hero-celu/`.
+- (2026-11-18, publicado) Video del hero a **0,811×** en compu y celular ("bajale un 15 % la velocidad"; era 0,954): `VEL` en marca.js y el script temprano. Respaldo: `respaldos/2026-11-18-antes-de-hero-mas-lento/`.
+
+## 🔄 Armadores al día con la tienda + pares + ear cuff nuevo (2026-11-23) — en la tienda LOCAL, no subido
+- **Sincronizado contra la tienda** (charms con `sincroniza_charms.mjs --precios --agotar-ausentes --nuevos`; aritos y pulseras comparados a mano con el
+  MCP): charm nuevo **Minnie Shine** (`mins`); 10 charms que ya no existen quedaron `st: 0` (Adventure, Mickey manitos, Mickey Shine, Luciérnaga, Huella
+  crystal, Cadena de seguridad Mickey, Rayito yellow, Vaquita, Estrella fugaz, Stars); aritos: Muñeca de Lilo y Saturn sin stock, precios de Lilo / Tres
+  circonios / Moño listón, stock de Argollita cadena gold, Aro Plane y Chains. Pulseras sin cambios.
+- **Ear cuff rectángulos gold** (`crec`): en 3D (`CUFF_3D.crec` + `geoCalado` en oreja3d-escena.js: dos bordes + 14 barritas = rectángulos calados). La foto
+  (tarjeta) es un recorte de la foto en la cajita (herramientas: rembg + huecos por relleno; no hay script fijo).
+- **Los 25 PARES con stock** (decisión del usuario 2026-11-14: "que se coloque solo 1 en la oreja… pero que diga que es un par y vienen 2"): filtro
+  **"Pares"**, etiqueta "Par · x2" en la tarjeta, lupa "Par · vienen 2, uno para cada oreja", el carrito agrega 1 (= el par). Van **sin argolla 3D**
+  (`sa: 1`): la foto es el aro entero, recortado de su foto PUESTA (de perfil, espejada para que mire como la oreja del armador) y colgado por (cx, ag);
+  los pasantes (`pas: 1`) no se hamacan. Herramientas en `herramientas/oreja/`: `pares_hoja.py` (fotos y hojas), `pares_recorta.py` (+ `pares-cajas.json`:
+  foto, caja, espejar), `pares_retoca.py` (sin acrílico / copiar el recorte del mismo modelo grande: corazón medium y small usan el de big),
+  `pares_tienda.py` (fotos, contornos y filas de `oreja.tpl`; medidas a mano en `MEDIDAS`). Pruebas: `pruebas/cuff.mjs`, `pruebas/pares-ui.mjs`.
+- ⚠ **`actualiza_datos_tienda.py` / `construye_tienda.py` reescriben la lista de `oreja.tpl`**: si se corren, después volver a correr
+  `python herramientas/oreja/pares_tienda.py` y volver a poner a mano la fila de `crec` (y los cambios de oreja3d-escena.js / oreja3d.js / oreja3d.css).
+- En esta compu (desde el 2026-11-23): Python 3.14 con pillow, numpy, scipy, opencv-python, rembg y onnxruntime; Real-ESRGAN en
+  `herramientas/armador/realesrgan/` (release oficial, ignorado por git). `recorta_aros.py` ya no apunta a la compu vieja (`AMDRYZEN7`); otros scripts de
+  `herramientas/oreja/` (muestra-aros, funciones, poster…) todavía sí.
+- **Publicado el 2026-11-24** (pedido del usuario: "subí todo y subilo por ftp", después "subilo directo… no me preguntes"): todo `tienda/`
+  (respaldo previo en `tienda-backup-ftp-2026-11-24/`). Subida = `npx tiendanube theme ftp push --yes` desde `tienda/` con `.nuvem` copiado un momento
+  y borrado al terminar (subir.mjs sigue bloqueado).
+- ⚠ **Al cambiar un archivo de los armadores, SUBIR SU `?v=`** (oreja.tpl: escena, css, contornos; layout.tpl: `panthera_v` y oreja3d.js; armar.tpl:
+  escena, css, contornos). El 2026-11-24 no se cambió y los celulares siguieron con el `oreja3d-escena.js` viejo: el cuff nuevo se dibujaba con la foto de
+  la tarjeta (en diagonal) en vez del 3D.
+- `crec` (rectángulos) en 3D es un **arco abierto de ~220° hacia la cámara** y metido 0,17 en la oreja (`arco`, `dx` en CUFF_3D): el anillo entero
+  parecía un barril sobre el pelo en el celular.
+- **Ear cuffs de foto nuevos (2026-11-24):** Florcita celeste (`cflo`), Corazón con cristal (`ccor`), Moño kitty (`ckit`): recortados de su foto puesta
+  con `pares_recorta.py` (cajas en `pares-cajas.json`), como el Moño Minnie. Charms: los 53 con stock de la tienda están todos en el armador.
+- **Solitarios que faltaban (2026-11-24, publicados):** Minnie chain (`smch`), Bestia (`sbes`), Compromiso (`scom`) y Bright (`sbri`), con argolla 3D +
+  dije de la foto (arg puesto a mano en oreja.tpl; recortes con `pares_recorta.py`; a Compromiso se le sacó la sombra de la pared). Sigue afuera solo
+  "argollita silver and crystal 1108" (su única foto es una cajita con varios aros). Si el FTP da "425 Can't open passive connection", reintentar.
+- **Fotos de las tarjetas vacías en iPhone 13 Pro (iOS más viejo que el 26) (2026-11-24, publicado):** el Safari viejo pone de fábrica
+  `align-items:flex-start` en los `<button>`; cada tarjeta es un botón y el cuadro de la foto (`.card-f`, solo tiene la foto absoluta) quedaba con 0 de
+  ancho (y con `aspect-ratio`, también 0 de alto). Arreglo en armar3d.css y oreja3d.css: `.card{align-items:stretch}` y `.card-f{width:100%;height:0;
+  padding-bottom:100%}`. No sacarlos. Además, las fotos tienen un respaldo por medidas si el IntersectionObserver no avisa (`pideFotos`).
+  **Probar en Safari viejo:** `playwright-core@1.27.1` trae WebKit 16.0 para Windows (`PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.playwright.dev npx
+  playwright-core install webkit`, con `devices['iPhone 13 Pro']`); no muestra 3D (WinCairo sin WebGL), pero sí la maqueta.
+
+## 🔎 Revisión de los armadores contra la tienda (2026-11-26, publicado)
+- **`node herramientas/revision/revisa_armadores.mjs`** (solo lectura; `--aplicar` corrige `armar.tpl` y `oreja.tpl`): compara las pulseras (y el stock de
+  cada talle), los charms y los aritos (con pares y ear cuffs) con las páginas públicas de la tienda: precios, precio anterior, stock, variantes que
+  cambiaron, productos que ya no existen (→ `st: 0`) y productos con stock de las categorías Charms, Aros y Pulseras para charms que faltan en los
+  armadores. **Ojo: la tienda esconde lo que se queda sin stock** (la página da "no encontrado"): por eso un agotado figura como "ya no existe".
+- Resultado de ese día: ningún precio cambió; stock al día (la venta #2505 agotó Huellita de cristal, Argollita Queen y la pulsera Rígida broche de
+  circonios azules; tampoco están más Cuernito blue ni Cohete de cristal 2). **Sumados:** ear cuff **Florcitas verdes** (`cver`, plata) y **Argollita
+  silver and crystal** (`a110`, solitario sin argolla 3D: `sa: 1`, recortada de la foto de la cajita y enderezada). Ya no falta ningún arito.
+- Recorte de fotos puestas con piel (`pares_recorta.py`): si rembg se lleva piel de la oreja, en `pares-cajas.json` se agrega una **máscara a mano**
+  (7.º elemento: elipses, tramos y rectángulos en píxeles de la foto de 640; ver `forma()`). Por color no se puede: la plata refleja la piel
+  (`pares_retoca.py sin_piel` existe pero se come el metal).
+- ⚠ En `oreja.tpl` la ÚLTIMA fila de la lista va **sin coma**: al sumar una al final, ponerle la coma a la anterior. Con una coma de menos el
+  preview no renderiza la sección (avisa "no se pudo renderizar" en la consola) y en la tienda real se rompería.
+- `herramientas/oreja/pruebas/elegir.mjs k1,k2` elige aritos tocando sus tarjetas y dice qué variantes irían al carrito (con los pedidos atajados).
+- "Mundo Disney" (disney.tpl) no muestra precios: los `precio`/`transf` de su lista están viejos pero no se usan.
+- **Fotos:** `node herramientas/revision/revisa_fotos_armadores.mjs` (solo lee) compara la foto de la tienda que se usó para cada recorte
+  (`herramientas/armador/fuentes.json`; `herramientas/oreja/aros.json`, `pares.json`, `cuffs.json`) con la galería que tiene HOY cada ficha.
+  La tienda corta los pedidos seguidos: el script va de a 2, con pausas y reintentos.
+- Segunda revisión (2026-11-26, a la noche, después de que la tienda pasó de 20 % a 40 % + 10 % por transferencia): precios, precio anterior,
+  stock y productos al día (52 charms y 97 aritos con stock, los mismos que las categorías de la tienda). Los armadores muestran el precio con
+  transferencia con el % de la tienda (`TRANSF`): Valija rosa $58.800 → $52.920. Fotos: 144 de 149 con la foto de origen intacta y ninguna
+  cambiada; los otros 5 son ear cuffs de esa semana sin registro (crec, cflo, ccor, ckit, cver). Las combinaciones de entrada tienen stock,
+  así que los pósters siguen valiendo. No hubo nada que corregir.
+- **2026-11-26 (tarde): la tienda bajó todo a −40 % y el descuento por transferencia pasó de 30 % a 10 %.** Precios de los armadores
+  actualizados con `--aplicar`. El precio con transferencia de los armadores ya NO es fijo (`p * 0.7`): `TRANSF` en armar3d.js y oreja3d.js
+  lo calcula de las tarjetas de la página (`data-variants`: precio vs. `price_with_payment_discount`), con 10 % de respaldo (oreja3d.js a
+  mano: repetirlo si se regenera). Prueba: `node herramientas/armador/pruebas/_transf.mjs`. Las tarjetas, la ficha y los bloques ya usaban
+  los datos de la tienda. Cuotas: siguen 3 sin interés.
+- **Tercera revisión (2026-12-01, pedido: "volvé a revisar si agregaron productos, quitaron/vendieron alguno o ajustaron precios"):** 188
+  productos visibles, los mismos que la noche del 30/11; todas las variantes a −40 % y −10 % extra por transferencia; ningún precio cambió
+  (con el MCP: nada editado en el panel desde el 30/11 a las 17:18). Desde la revisión del 26/11: 5 ear cuffs nuevos del 30/11 (ya estaban en
+  "Armá tu oreja") y se agotaron Silver Flower y Broche de cristales circulares (pulseras), Magic, Family y Corazón pink mini (charms),
+  Argollita silver and crystal y Argollitas corazón silver small: todo eso ya estaba sin stock en los armadores. Lo único nuevo: Argollitas
+  cubic 3 → 2 (aplicado en oreja.tpl; publicado el 2026-12-02 junto con la Navidad). La pulsera de entrada ya es Heart cristales 21 cm (la Silver Flower está agotada) y el póster
+  coincide. Para comparar el catálogo entero entre dos días: `catalogo.mjs` / `compara.mjs` del scratchpad de esa charla (no quedaron en el repo).
+- Ojo con `npm run diferencias`: el CLI compara **tamaño y fecha**, no el contenido (`needsUpload`: distinto tamaño o más de 2 s de diferencia).
+  `revisa_armadores.mjs --aplicar` reescribe armar.tpl y oreja.tpl aunque no cambie nada, así que después los dos figuran como "modificados".
+
+## 🎬 Video del hero: compu más rápido + arreglo del script temprano (2026-11-26, publicado)
+- Velocidad: **compu 0,892×** ("en desktop se ve demasiado lento" → "aceleralo un 10 %": 0,811 × 1,1); **celular sigue en 0,811×**. Está en `marca.js`
+  (`VEL`, con el mismo corte de 767 px) y en el script temprano de `home-section-switch.tpl` (`var vel = m ? 0.811 : 0.892`).
+- **Arreglo:** desde el 18/11 (cambio "volvé al video que había antes") al comentario `{# Panthera … #}` de `home-section-switch.tpl` le faltaba el
+  `#}`: el script temprano del video, el slider y el cierre de la sección quedaban comentados → el video lo armaba marca.js (más tarde) y todas las
+  secciones del inicio quedaban adentro de `.section-slider-home`. Comprobado en la tienda real (Chrome, compu y celular): un solo video, arranca
+  solo, velocidad correcta, sin errores y sin secciones adentro del slider. Al tocar un comentario Twig largo, revisar que siga cerrando con `#}`.
+
+## 🔥 Hero de la campaña "50 % OFF" (2026-11-26) — publicado
+- Pedido: *"el público que ingresa a la web lo hace porque hay un 50 % off… vamos a traer gente de una publicidad de un video que dice que
+  tenemos 50 % de descuento… necesitamos enfatizar en eso"*. La oferta de la tienda ese día: **40 % en toda la tienda + 10 % extra con
+  transferencia** (con la transferencia queda en ~46 %; el usuario decidió presentarlo como 50 %: "con el 10 % de transf es como el 50").
+- Medido antes (tienda real, primera visita): el visitante de publicidad entra casi siempre desde el celular (234 de 237 visitas pagas en
+  3 meses). En celular el aviso de cookies tapaba el cartel entero, el "50 %" era la cinta diagonal de 8 px, el titular decía "Aniversario",
+  en un celular de gama media el cartel aparecía a los ~8–9 s (lo armaba marca.js) y el primer precio quedaba a ~2,9 pantallas.
+- Ahora: **el cartel viene ESCRITO en la página**: `snipplets/panthera/hero-oferta.tpl`, incluido al principio de la sección del slider en
+  `home-section-switch.tpl`. Su script temprano lo mete en la caja del video. En la vista previa, `tienda-local.mjs` lo inserta (entrada de
+  SNIPPLETS con `id`: `quitaElemento` saca el publicado) y `heroVideo()` de marca.js lo mete en la caja. marca.js ya no arma el cartel.
+  Textos: "Aniversario · 5 años" / **"50% OFF en toda la tienda"** / botón "Comprar con 50% OFF" →
+  `/todos-los-productos/?sort_by=best-selling` (más vendidos primero) / "3 cuotas sin interés". Diseño: **paginas.css sección 24**.
+  **El 50 % va DIRECTO, sin condiciones ni desglose** (se le había agregado "con transferencia" y "40 % en toda la tienda + 10 % extra";
+  el usuario: *"yo no te pedí eso, te pedí que directamente hablaras del 50 %"*). No volver a agregarlos.
+  Celular: a todo el ancho y 160 px sobre el borde visible: arriba del botón de WhatsApp, que Lima sube 60 px mientras está el aviso de cookies.
+  Aviso de cookies en una fila, con el texto corto "Al navegar aceptás el uso de cookies." (`snipplets/notification.tpl`). En celular,
+  "Los más elegidos" va antes de los banners de categorías (CSS `order`). Franja rosa **quieta** con "50% OFF en toda la tienda"
+  (`CAMPANA_FRANJA` al principio de `franja()` en marca.js; vacía = vuelve la franja en movimiento con los textos del panel).
+- Tarjeta roja del inicio y franja SALE de /ofertas/: "Hasta 50 %" por `OFERTAS_HASTA = 50` (pedido del usuario en otra sesión). Si ese 50
+  sale de OFERTAS_HASTA, la franja SALE dice solo "Hasta 50% off": sin el "+10 % extra en transferencia", que al lado se leía como 60 %.
+- Medido después (tienda real): el cartel sale con el primer dibujo (gama media ~4–5 s, antes 8–9 s; el "50%" pasó a ser el elemento más
+  grande de la pantalla). El primer precio en celular queda a ~1,5 pantallas. Sin choques con WhatsApp, el aviso de cookies ni el menú en
+  9 tamaños, de 375×548 (iPhone SE dentro de Instagram) a 1920×1080. Prueba: `node herramientas/revision/hero-campana.mjs [tamaños]`
+  (con `URL=https://www.pantherajoyeria.com.ar/` para la tienda real).
+- Para volver al cartel del aniversario: el bloque comentado de `hero-oferta.tpl`. ⚠ Si cambia el descuento de la tienda, cambiar los
+  números de `hero-oferta.tpl` y `CAMPANA_FRANJA`. Los armadores ya toman el % de transferencia de la tienda (`TRANSF`, otra sesión).
+- ⚠ **Dos sesiones en el mismo repo:** un `ftp push` sube TODO lo cambiado de `tienda/`, también lo que otra sesión tiene a medio hacer. Ese
+  día otra sesión subió los armadores y, sin querer, este hero antes de terminar de probarlo. Antes de subir: `ListAgents` + avisarse con
+  `SendMessage`.
+- Celular: el cartel es ~12 % más chico (pedido: "apenas más pequeño el cartel en mobile"; 214 → 190 px de alto en 390 × 664). Se probó
+  "50% OFF en toda la tienda" en BLANCO sobre vidrio oscuro y el usuario pidió volver: *"devolvele el color negro"*. Queda negro sobre
+  el vidrio blanco ("OFF" en el rosa del precio).
+- Todo publicado el 2026-11-26 (`panthera_v` '20261126e'). La primera subida desde esta sesión la frenó el control de permisos; con el
+  "subilo" del usuario pasó.
+
+## ⭐ Reseñas de muestra por tipo de producto (2026-11-30) — publicado (panthera_v '20261130f')
+Pedidos: *"revisá con lujo de detalle todas las reseñas… no tiene sentido que se hable de talle en un arito"*, después *"reducí un poco la
+cantidad de reseñas por producto, donde había 8 poné 6… y si hay menos, adaptá el contenido y el tamaño de las reseñas a la pantalla"*.
+- **Antes** (simulado sobre los 188 productos visibles): 24 textos para todos, 18 en femenino ("es más linda", "la uso con las otras"):
+  de 711 reseñas, ~500 no concordaban con su producto (aritos, charms, anillos, pares); 23 hablaban del talle sin talles; 19 decían "quiero
+  los aritos que hacen juego" en un arito; en 112 de 132 productos el promedio no salía de sus estrellas ("4,3 · 1 reseña" de 5); ear cuffs
+  subidos ese día tenían reseñas de "hace 3 meses"; "llegó rápido a Bahía" (el local está en Bahía) y "notita escrita a mano" (no sabemos).
+- **Ahora**: `window.PNT_RES` al principio de marca.js (después del interruptor), una sola cuenta para la tarjeta y la ficha:
+  - Tipo por las categorías de la tienda (ids), el nombre y la descripción: pulsera, brazalete, charm, dije (para cadena), colgante, anillo,
+    solitario (arito / argollita), par (aros / argollitas), earcuff, portacharm. Si no se sabe: solo textos que no nombran al producto.
+  - Textos por tipo con `{o}`/`{lo}` para el género; `req` (talle, charms, cierre, piedras, disney), `no` (nada de "casamiento" ni "ir a
+    trabajar" en una pieza Disney), `uso` (días que ya lo tenía), `tema` (uno por producto: envío, WhatsApp, local, regalo…), `autor: h`
+    (los que le regalan a la novia firman varones), día de la madre solo en las semanas después del 3.er domingo de octubre.
+  - Cantidad: la de antes × 0,75 (de 1 a 8; donde había 8 hay 6). Sin reseñas, igual que antes: ids que terminan en 0/5 o con resto 0 de 11.
+  - Fechas: el alta se estima por el id (`ANCLAS`: productos con su alta real, del MCP); ninguna reseña antes del alta + 7 días; un producto
+    nuevo arranca sin reseñas y las va sumando. Si pasan meses, agregar un ancla nueva (id y fecha de un producto recién subido).
+  - Estrellas: la más nueva siempre de 5, a lo sumo 2 de 4, promedio ≥ 4,2; se muestra el promedio de las que se ven.
+  - Con 1 o 2 reseñas, la primera habla del producto y ninguna es una frase suelta de menos de 40 letras.
+- **Diseño con pocas** (marca.css, "Pocas reseñas"; `data-cant` lo pone `armarResenas`): compu 1 = cita destacada centrada a todo el
+  ancho, 2 = mitades, 3 = tercios; tablet 1 = centrada; celular 1 = a todo el ancho. Con 4 o más, como antes (4 / 2 / 84 %).
+- **Prueba**: `node herramientas/revision/resenas-muestra.mjs` (baja la tienda, las arma con el código de marca.js y revisa concordancia,
+  talles, temas, promedios y fechas; `--guardar`/`--datos archivo.json`, `--todo` lista todas, `--dias N` simula el futuro).
+- ⚠️ `PNT_RESENAS` sigue en 2: las inventadas se ven en la tienda publicada (decisión del usuario al subir: "subilo así como está, no
+  cambies nada"). Respaldo de antes: `respaldos/2026-11-30-antes-de-resenas-por-tipo/`.
+- Publicado el 2026-11-30 con el OK doble del usuario (3 archivos: marca.js, marca.css y layout.tpl con `panthera_v` '20261130f').
+  Ojo al verificar: con `curl` el CDN puede devolver el archivo nuevo mientras Chrome sigue recibiendo el viejo con el mismo `?v=` (otra
+  copia del caché). Lo que cuenta es que el HTML de la tienda pida el `?v=` nuevo; Tiendanube tarda unos minutos en regenerarlo.
+
+## 🎄 Navidad (2026-12-01) — PUBLICADO el 2026-12-02 (`panthera_v` '20261201a')
+Subido con el OK doble del usuario ("cuando termines subilo" → "¿Estás seguro?…" → "Sí, subilo"; se le avisó que la tienda todavía no tenía
+cargada la promo). 9 archivos: navidad.css, navidad.js y hero/navidad.webp (nuevos), marca.js, layout.tpl, home-section-switch.tpl,
+hero-oferta.tpl, armar.tpl (sin cambios de contenido, solo la fecha) y oreja.tpl (stock de Argollitas cubic). Antes de subir: hero-campana.mjs en
+9 tamaños sin choques (lo único que "sale" del cartel en compu/tablet es el arbolito, a propósito). Comprobado en la tienda real (compu y celular):
+la página pide `?v=20261201a` a los ~80 s, foto, cartel, franja, nieve, bolas, dibujos de los títulos y sorpresas andando, sin errores de JavaScript.
+Pedidos: *"la última foto que tengo en descargas como hero section, tanto en desktop como en mobile, quitar el video momentáneamente. Hay que
+darle un aspecto navideño no solo al hero sino a toda la web. Además reemplazar el cartel con 40% de transferencia + 10% off, etcétera, y todo
+lo que hable de 50% de descuento por esto: 3x2 en todos los productos, combinás como quieras · 20% off efectivo o transferencia · 3 y 6 cuotas
+interés"*; después: efectos que aparezcan cada tanto (gorrito, dulces), "utilizá estos" (referencias: arbolito, dulces, gorro de Papá Noel
+rojo) "flotando por la web… en lugar de estos" (los copos de los títulos), "quitá estas luces" y "que cada tantos segundos aparezca uno de
+estos en un costado de la pantalla, grande, moviéndose, y se vaya". Respaldo de antes: `respaldos/2026-12-01-antes-de-navidad/` (con la foto original).
+- **Hero = foto** (`static/panthera/hero/navidad.webp`, 1066×1600, la WhatsApp del 1/12 de Descargas) en vez del video. La pone el script
+  temprano (`home-section-switch.tpl`, variable `foto`) y, en la vista previa (trae el script publicado, con video), `heroVideo()` de marca.js
+  (`HERO_FOTO`). **Para volver al video: `foto = ''` y `HERO_FOTO = ''`.** La foto pone `html.pnt-hero-andando` al cargar (los 3D lo esperan).
+  Compu/tablet: foto a la derecha (58 % / 54 % del ancho) fundida con un fondo rosa con destellos; el cartel centrado en la parte rosa (con la
+  foto, el buscador de la isla va con letra negra: `esFoto` de marca.js). **Celular** (pedido: "el cartel no debe tapar la bolsa que dice
+  Panthera"): el cartel ARRIBA (128 px) y la foto (720 px de alto) empieza detrás de él: debajo quedan los anillos y la caja con el logo.
+- **Cartel** (`hero-oferta.tpl`, clase `pnt-hon`; el anterior quedó comentado ahí): "Navidad" · **3x2** en todos los productos · Combinás como
+  quieras · **20% OFF** en efectivo o transferencia · **3 y 6 cuotas** sin interés · Comprar ahora. Textos tal cual ("cuotas interés" →
+  "sin interés", como dice la barra del panel; "Combinas" → "Combinás"). Es un regalo con moño rosa; en compu asoman detrás el arbolito y los dulces.
+- **La promo en el resto** (`PNT_PROMO` al principio de marca.js): franja rosa (sus textos + los del panel que no tienen "%"), tarjeta roja de
+  "No los dejes escapar" (3x2 / en todos los productos) y franja SALE de `/ofertas/`. `OFERTAS_HASTA` quedó en 0, sin uso.
+- **`navidad.css` + `navidad.js`** (todo lo navideño; van después de paginas.* en layout.tpl y en `agregarMarca()` de tienda-local.mjs). **Para
+  sacar la Navidad: quitar esas dos líneas** (y volver el hero al video, arriba).
+  - Nieve: dos capas con baldosas de copos al azar (600 y 440 px) que caen con `transform` (no un elemento por copo); en el hero y en el pie
+    (rosa y dorada). Bolas colgando en el hero (compu): una pieza cada una (hilo + bola en fondos); se hamacan 6 veces y quedan quietas.
+  - **Dibujos** (arbolito, bastón, chupetín, caramelo, gorro rojo y grupo de dulces): propios, en el estilo de las referencias del usuario,
+    con sus colores de siempre (rojo/verde/blanco): **excepción a la paleta pedida por el usuario**. Son las variables `--pnt-ic-*` de
+    navidad.css (SVG en data URI). En los títulos de secciones y listados, uno por sección, QUIETOS.
+  - **Luces bajo la barra: hechas y sacadas** (pedido: "quitá estas luces"). No volver a ponerlas.
+  - **Sorpresas** (`SECUENCIA` en navidad.js): la primera a los 6 s y después cada 15–22 s; una de cada dos es un **dibujo GRANDE que se asoma
+    por un costado, se mueve y se va** (con el cartel a la vista: en compu entra por el lado de la foto, en celular por debajo del cartel); las
+    otras: **gorrito rojo sobre la P del logo**, dibujos que **suben flotando**, bastón, regalo que se abre, caramelo que pasa rodando, estrella
+    fugaz y nevada corta. Nunca con una ventana, el menú, el buscador o "Ordenar" abiertos, ni mientras se escribe; no en /comprar. No tapan
+    clics. Probar una: `?pntsorpresa=asoma` (gorro, flotan, baston, regalo, caramelo, estrella, copos) o `PNT_NAVIDAD.sorpresa('asoma')`.
+- **Fluidez (medido con traza de Chrome, página quieta):** cada animación que no para hace recalcular, EN CADA CUADRO, ese elemento y todo lo de
+  adentro (en esta página cuesta ~0,2–0,3 ms por pieza). Por eso: dibujos de los títulos quietos, el cartel flota 4 veces y queda quieto, y el
+  moño, los copos y las bolas son una sola pieza (fondos). Pasados ~30 s cuesta lo mismo que sin Navidad (1,1 s de estilos cada 4 s, cuadros completos).
+- Pruebas: `herramientas/revision/hero-campana.mjs` (9 tamaños, sin choques con WhatsApp, cookies ni la barra; ya lee el "3x2"), capturas en compu,
+  notebook, tablet y 5 celulares, sin errores de JavaScript.
+- ⚠️ **La tienda todavía NO tiene esta promo** (MCP, 2026-12-01): ninguna promoción cargada (falta el 3x2), el descuento por transferencia es 10 %
+  (no 20 %) y los productos siguen con −40 % (precio anterior). Eso se configura en el panel; las tarjetas, la ficha y los bloques toman esos datos.

@@ -43,19 +43,38 @@ var TODOS_AROS = Array.prototype.map.call(raiz.querySelectorAll('[data-or-aros] 
   var d = li.dataset;
   // arg: la argolla medida en la foto (fracciones): arriba, abajo, corte (donde empieza el dije), x del cuello, grosor, metal, pavé
   var g = (d.arg || '').split(','), arg = g.length >= 7 ? { arriba: num(g[0]), abajo: num(g[1]), corte: num(g[2]), cxCorte: num(g[3]), banda: num(g[4]), metal: g[5], pave: g[6] === '1' } : null;
-  return { k: d.k, n: d.n, cat: d.cat, me: d.me || (arg && arg.metal === 'plata' ? 'plata' : 'oro'), id: d.id, v: d.v, p: num(d.p), a: num(d.a), st: num(d.st), tipo: d.tipo, asp: num(d.asp), ag: num(d.ag), cx: num(d.cx), alto: num(d.alto), img: d.img, hd: d.hd || '', hdn: d.hdn || '', url: d.url, arg: arg };
+  return { k: d.k, n: d.n, cat: d.cat, me: d.me || (arg && arg.metal === 'plata' ? 'plata' : 'oro'), id: d.id, v: d.v, p: num(d.p), a: num(d.a), st: num(d.st), tipo: d.tipo, asp: num(d.asp), ag: num(d.ag), cx: num(d.cx), alto: num(d.alto), img: d.img, hd: d.hd || '', hdn: d.hdn || '', url: d.url, arg: arg,
+    // (2026-11-23) pares: par = se vende el par (va uno en esta oreja; el otro, en la otra); sa = sin argolla 3D (la foto es el aro entero);
+    // pas = pasante (va fijo al lóbulo, no se hamaca)
+    par: d.par === '1', sa: d.sa === '1', pas: d.pas === '1' };
 });
 var DATA = { aros: TODOS_AROS.filter(function (c) { return c.st > 0 && !AGOTADOS[c.k]; }) };   // (2026-11-15, a mano: repetir si se regenera con construye_tienda.py) sin stock = no aparece (pedido: "si un arito… no está disponible, no debe aparecer")
 var TEMA_AR = {}; TODOS_AROS.forEach(function (c) { TEMA_AR[c.k] = { cat: c.cat, tipo: c.tipo }; });   // también los sin stock: para el reemplazo de uno de entrada
 if (!DATA.aros.length) return;
 var AR = {}; DATA.aros.forEach(function (c) { AR[c.k] = c; });
 host.classList.add('anima');
+// (2026-11-26) descuento por transferencia: el de la tienda (era 30 % fijo; la tienda pasó a 10 %). Se saca de las tarjetas de la página
+// (precio vs. precio con transferencia que manda Tiendanube); si no hay ninguna, 10 %.
+var TRANSF = (function () {
+  var pct = 10;
+  try {
+    var els = document.querySelectorAll('[data-variants]');
+    for (var i = 0; i < els.length; i++) {
+      var vs = JSON.parse(els[i].getAttribute('data-variants') || '[]');
+      for (var j = 0; j < vs.length; j++) {
+        var p = vs[j].price_number, s = String(vs[j].price_with_payment_discount_short || '').replace(/[^\d,]/g, '').replace(',', '.'), t = parseFloat(s);
+        if (p > 0 && t > 0 && t <= p) { pct = Math.round((1 - t / p) * 100); i = els.length; break; }
+      }
+    }
+  } catch (e) {}
+  return 1 - pct / 100;
+})();
 var fmt = function (n) { return '$' + Math.round(n).toLocaleString('es-AR'); };
 var fmtc = function (n) { var e = Math.floor(n + 1e-9), c = Math.round((n - e) * 100); if (c === 100) { e++; c = 0; } return '$' + e.toLocaleString('es-AR') + (c ? ',' + (c < 10 ? '0' : '') + c : ''); };
 var TARJETA = '<svg viewBox="0 0 20 14" aria-hidden="true"><rect x=".75" y=".75" width="18.5" height="12.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="3.6" width="18" height="2.2" fill="currentColor"/></svg>';
 function precios(p, a, chico) {
   return '<span class="p-lista">' + (a > p ? '<s>' + fmt(a) + '</s>' : '') + '<span class="ah">Ahora </span>' + fmt(p) + '</span>' +
-    '<span class="p-transf"><b>' + fmt(p * 0.7) + '</b><span>Con transferencia</span></span>' +
+    '<span class="p-transf"><b>' + fmt(p * TRANSF) + '</b><span>Con transferencia</span></span>' +
     (chico ? '' : '<span class="p-cuotas">' + TARJETA + '<span>3 cuotas sin interés de ' + fmtc(p / 3) + '</span></span>');
 }
 var $ = function (id) { return raiz.getElementById(id); };
@@ -70,12 +89,12 @@ function libres() { return LOBULO.filter(function (id) { return visible(id) && !
 function puestos() { return TODOS.filter(function (id) { return visible(id) && st.pos[id]; }); }
 
 /* ═════════ Interfaz ═════════ */
-var CATS = ['Todos', 'Disney', 'Cielo', 'Brillos', 'Clásicos', 'Plateados', 'Ear cuffs'];
+var CATS = ['Todos', 'Disney', 'Cielo', 'Brillos', 'Clásicos', 'Plateados', 'Pares', 'Ear cuffs'];
 $('chips').innerHTML = CATS.map(function (c, i) {
   var n = i ? DATA.aros.filter(function (x) { return x.cat === c; }).length : DATA.aros.length;
   return n ? '<button type="button" class="chip" aria-pressed="' + (i === 0) + '" data-c="' + (i ? c : '') + '">' + c + '<small>' + n + '</small></button>' : '';
 }).join('');
-$('dock-s').textContent = DATA.aros.length + ' aros solitarios y ear cuffs · tocalos o arrastralos a la oreja';
+$('dock-s').textContent = DATA.aros.length + ' aritos, pares y ear cuffs · tocalos o arrastralos a la oreja';
 // (2026-11-16, pedido: "que también se pueda filtrar por dorado o plateado") En el mismo panel de "Filtrar", debajo de los temas, una fila "Metal":
 // Todos / Plateado / Dorado. Se combina con el tema (Disney + Dorado = los de Disney dorados). Los chips de metal llevan data-m.
 var METALES = [['', 'Todos'], ['plata', 'Plateado'], ['oro', 'Dorado']];
@@ -91,7 +110,7 @@ function aplicaFiltros() {
 var MAS = '<svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg>';
 $('tira').innerHTML = DATA.aros.map(function (c) {
   return '<button type="button" class="card" data-k="' + c.k + '" data-cat="' + c.cat + '" data-me="' + c.me + '" aria-pressed="false" aria-label="' + c.n + ', ' + fmt(c.p) + '">' +
-    '<span class="card-f"><img class="cg" data-src="' + c.img + '" alt="" draggable="false" decoding="async">' + (c.st === 1 ? '<span class="ult">Última</span>' : '') +
+    '<span class="card-f"><img class="cg" data-src="' + c.img + '" alt="" draggable="false" decoding="async">' + (c.st === 1 ? '<span class="ult">Última</span>' : '') + (c.par ? '<span class="par">Par · x2</span>' : '') +
     (c.a > c.p ? '<span class="off">-' + Math.round((1 - c.p / c.a) * 100) + '%</span>' : '') +
     '<span class="mas">' + MAS + '</span><span class="en">En tu oreja</span></span>' +
     '<span class="card-i"><span class="card-n">' + c.n + '</span><span class="p-linea"></span>' + precios(c.p, c.a) + '</span></button>';
@@ -108,8 +127,25 @@ function pideFotos() {
   if (pideFotos.ya) return; pideFotos.ya = true;
   var ims = Array.prototype.slice.call($('tira').querySelectorAll('img[data-src]'));
   if (!('IntersectionObserver' in window)) { ims.forEach(ponFoto); return; }
-  fotosIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) ponFoto(e.target); }); }, { root: $('tira'), rootMargin: '600px' });
+  fotosIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting || e.intersectionRatio > 0) ponFoto(e.target); }); }, { root: $('tira'), rootMargin: '600px' });
   ims.forEach(function (im) { fotosIO.observe(im); });
+  // (2026-11-24) Respaldo por medidas: en algunos celulares (Safari viejo) el IntersectionObserver con root dentro del Shadow DOM
+  // nunca avisaba y las tarjetas quedaban sin foto. Cada 1,5 s (y al deslizar la tira) se ponen las que están cerca de la tira.
+  var tira = $('tira'), pend = false;
+  function revisa() {
+    pend = false;
+    var quedan = tira.querySelectorAll('img[data-src]'); if (!quedan.length) { clearInterval(reloj); return; }
+    var tr = tira.getBoundingClientRect();
+    if (tr.bottom < -800 || tr.top > innerHeight + 800) return;
+    Array.prototype.forEach.call(quedan, function (im) {
+      var r = im.getBoundingClientRect(); if (!r.width && !r.height) return;
+      if (r.right > tr.left - 600 && r.left < tr.right + 600 && r.bottom > tr.top - 600 && r.top < tr.bottom + 600) ponFoto(im);
+    });
+  }
+  function pronto() { if (!pend) { pend = true; requestAnimationFrame(revisa); } }
+  var reloj = setInterval(revisa, 1500);
+  tira.addEventListener('scroll', pronto, { passive: true });
+  addEventListener('scroll', pronto, { passive: true });
 }
 function pintaHuecos() {
   $('huecos').innerHTML = [1, 2, 3].map(function (n) {
@@ -121,7 +157,7 @@ function pintaResumen(late) {
   var t = 0, a = 0, ids = puestos(), n = ids.length;
   ids.forEach(function (id) { var c = AR[st.pos[id]]; t += c.p; a += c.a; });
   $('t-lista').innerHTML = n ? (a > t ? '<s>' + fmt(a) + '</s>' : '') + 'Ahora ' + fmt(t) : 'Todavía sin aros';
-  rueda($('t-tr'), t * 0.7, late); $('t-cuota').textContent = fmtc(t / 3);
+  rueda($('t-tr'), t * TRANSF, late); $('t-cuota').textContent = fmtc(t / 3);
   var nAros = ids.filter(function (id) { return id !== 'cuff'; }).length, cuff = !!(st.pos.cuff);
   $('t-lbl').textContent = n ? 'Tu oreja: ' + (nAros ? nAros + (nAros === 1 ? ' aro' : ' aros') : '') + (nAros && cuff ? ' + ' : '') + (cuff ? 'ear cuff' : '') : 'Tu oreja';
   host.classList.toggle('sin-total', !n);
@@ -131,14 +167,14 @@ function pintaResumen(late) {
     if (!k) return '<li class="vacia' + (act ? ' activa' : '') + '" data-elige="' + id + '"><span class="hueco-i" aria-hidden="true"></span><span class="n"><em>' + NOMBRE[id] + '</em>' +
       (act ? (id === 'cuff' ? 'Elegí un ear cuff de la lista' : 'Elegí un aro de la lista') : (id === 'cuff' ? 'Libre · sin perforación' : 'Libre · tocá para elegirlo')) + '</span></li>';
     var c = AR[k], i = LOBULO.indexOf(id), vis = LOBULO.filter(visible);
-    return '<li data-pos="' + id + '"><img src="' + c.img + '" alt=""><span class="n"><em>' + NOMBRE[id] + '</em>' + c.n + '<small>' + fmt(c.p) + ' · <i>' + fmt(c.p * 0.7) + ' c/ transf.</i></small></span><span class="acc">' +
+    return '<li data-pos="' + id + '"><img src="' + c.img + '" alt=""><span class="n"><em>' + NOMBRE[id] + '</em>' + c.n + '<small>' + fmt(c.p) + ' · <i>' + fmt(c.p * TRANSF) + ' c/ transf.</i></small></span><span class="acc">' +
       (id === 'cuff' ? '' :
         '<button type="button" data-mover="' + id + '" data-d="-1" aria-label="Pasar ' + c.n + ' al lugar de arriba en la lista"' + (i <= 0 ? ' disabled' : '') + '>' + FL_ARR + '</button>' +
         '<button type="button" data-mover="' + id + '" data-d="1" aria-label="Pasar ' + c.n + ' al lugar de abajo en la lista"' + (i >= vis.length - 1 ? ' disabled' : '') + '>' + FL_ABA + '</button>') +
       '<button type="button" data-quitar="' + k + '" aria-label="Sacar ' + c.n + '">' + CRUZ + '</button></span></li>';
   }).join('');
   $('vacio').hidden = n > 0 || !G || st.intro;
-  $('b-total').textContent = fmt(t); rueda($('b-tr'), t * 0.7, late);
+  $('b-total').textContent = fmt(t); rueda($('b-tr'), t * TRANSF, late);
   $('paso2').classList.toggle('hecho', n > 0); $('paso2').hidden = !n;      // sin aros, no hay combinación que mostrar
   $$('.card').forEach(function (el) { el.setAttribute('aria-pressed', String(!!donde(el.dataset.k))); });
   if (late) {
@@ -165,7 +201,7 @@ function muestraLupa(info) {
   clearTimeout(lupaEspera); l.hidden = false;
   var c = AR[info.k];
   $('lupa-t').textContent = c.cat; $('lupa-n').textContent = c.n;
-  $('lupa-d').textContent = (c.tipo === 'cuff' ? 'Ear cuff · sin perforación' : 'Aro solitario · se vende por unidad') + ' · ' + NOMBRE[info.hueco].toLowerCase() + (c.st === 1 ? ' · última unidad' : '');
+  $('lupa-d').textContent = (c.tipo === 'cuff' ? 'Ear cuff · sin perforación' : (c.par ? 'Par · vienen 2, uno para cada oreja' : 'Aro solitario · se vende por unidad') + ' · ' + NOMBRE[info.hueco].toLowerCase()) + (c.st === 1 ? ' · última unidad' : '');
   $('lupa-p').innerHTML = precios(c.p, c.a); sacar.dataset.k = info.k;
   void l.offsetWidth; l.classList.add('ve');
   try { $('lupa-x').focus({ preventScroll: true }); } catch (e) {}
@@ -229,7 +265,7 @@ function agota(k) {
     if (s) s.textContent = n;
     b.hidden = !n;
   });
-  $('dock-s').textContent = DATA.aros.length + ' aros solitarios y ear cuffs · tocalos o arrastralos a la oreja';
+  $('dock-s').textContent = DATA.aros.length + ' aritos, pares y ear cuffs · tocalos o arrastralos a la oreja';
 }
 function mover(id, d) {
   var vis = LOBULO.filter(visible), i = vis.indexOf(id), j = vis[i + d]; if (i < 0 || !j) return;
@@ -347,7 +383,7 @@ $('cta').addEventListener('click', function () {
     if (!fallaron.length) {
       // lo que antes era una nota fija del panel, ahora aparece recién al agregar (como en el armador de pulseras, 2026-11-11)
       t.textContent = '¡Listo! Te llevamos al carrito'; if (G) G.festejo();
-      toast((ids.length === 1 ? 'Tu pieza ya está' : 'Tus ' + ids.length + ' piezas ya están') + ' en tu carrito (se venden por unidad), con el descuento de la tienda');
+      toast((ids.length === 1 ? 'Tu pieza ya está' : 'Tus ' + ids.length + ' piezas ya están') + ' en tu carrito (' + (ids.some(function (id) { return AR[st.pos[id]].par; }) ? 'los solitarios van por unidad y los pares, de a 2' : 'se venden por unidad') + '), con el descuento de la tienda');
       setTimeout(function () { if (window.pntCarrito) { window.pntCarrito.abrir(); } else { window.location.href = CARRITO; } }, 900);   // carrito lateral enseguida (2026-11-12; a mano: si se regenera con construye_tienda.py, repetirlo)
       return;
     }
@@ -565,6 +601,13 @@ function cargaScript(url, global) {
 }
 // Lo que va a hacer falta se empieza a bajar apenas carga la página (solo la descarga: no frena nada), así al terminar la intro del
 // inicio ya está. Con ahorro de datos o 2G, o con la pestaña en segundo plano, no se adelanta nada.
+// (2026-11-18, "el video del hero tarda demasiado, sobre todo en mobile") espera a que el video del hero arranque (marca.js pone
+// html.pnt-hero-andando); fuera del inicio, o pasados 12 s, enseguida
+function trasHero(fn) {
+  var c = document.documentElement.classList;
+  if (!c.contains("pnt-hero-video") || c.contains("pnt-hero-andando") || performance.now() > 12000) { fn(); return; }
+  setTimeout(function () { trasHero(fn); }, 200);
+}
 function adelantaDescargas() {
   if (!importa || P3.ahorra() || document.hidden) return;
   var pon = function (rel, href, as, cors) {
@@ -615,7 +658,7 @@ var totalEl = raiz.querySelector('.total'), totalRanura = $('total-ranura'), mTo
 function ubicaTotal() { totalFlota = mTotal.matches; (totalFlota ? $('stage') : totalRanura).appendChild(totalEl); }
 ubicaTotal(); if (mTotal.addEventListener) mTotal.addEventListener('change', ubicaTotal);
 if ('IntersectionObserver' in window) {
-  adelantaDescargas();
+  trasHero(adelantaDescargas);      // (2026-11-18) en el inicio, recién cuando el video del hero ya anda: three.js (736 KB) le peleaba la red y el procesador
   P3.temprano(function () { adelanta = true; pideThree(); arma(); pideFotos(); });      // (2026-11-15) las fotos de las tarjetas también, apenas carga el inicio: al llegar bajando rápido aparecían vacías ~0,9 s      // terminó la intro del inicio: se adelanta el armado
   new IntersectionObserver(function (es) {
     cerca = es[es.length - 1].isIntersecting;

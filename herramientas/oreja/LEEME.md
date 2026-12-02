@@ -27,6 +27,11 @@ perforación, sobre el hélix), y "Tu combinación" por agujero.
   y `metal`; `PAVE` en mide_argollas.py) → los de foto puesta (`oreja`) llevan `ALTO_A_MANO` (alto = 1,15 / alto de la argolla) →
   `python construye.py && python actualiza_datos_tienda.py`. Combinaciones de prueba: `node muestra-aros.mjs "k1,k2,k3,cshi;…"`.
 
+## Pares (2026-11-23)
+Los 25 pares con stock están en la tienda local (`cat: 'Pares'`, `par: 1`, `sa: 1` sin argolla 3D, `pas: 1` pasantes). Receta: `pares.json` (datos) →
+`python pares_hoja.py` (fotos + hojas) → cajas en `pares-cajas.json` → `python pares_recorta.py [k]` (→ `pares/control.jpg`) → `python pares_retoca.py
+sin_acrilico k` / `copia origen destino` → `python pares_tienda.py`. Si se corre `actualiza_datos_tienda.py`, volver a correr `pares_tienda.py` después.
+
 ## En la tienda (local, 2026-11-11)
 **Desde el 2026-11-12 la interfaz se retoca a mano en la tienda** (otra sesión, con el usuario: título "Armá tu combinación de
 aritos", filtro como botón, "¿Cuántos aritos tenés?", desplazamiento suave de la lista, tarjetas más chicas). Para sumar o cambiar

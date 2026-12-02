@@ -636,7 +636,13 @@ const G = {
         if (await visible(p, '.fancybox__container')) { await p.keyboard.press('Escape'); await espera(1000); }
       }
       // reseñas
-      if (await verEl(p, '.pnt-res')) {
+      // (2026-11-30) con pocas reseñas entran todas y se reparten el ancho: no hay nada que avanzar; se revisa que se vean enteras
+      const entranTodas = await p.evaluate(() => { const s = document.querySelector('.pnt-res'); return !!s && s.classList.contains('pnt-res-sin-flechas'); });
+      if (entranTodas && await verEl(p, '.pnt-res')) {
+        const r = await p.evaluate(() => { const v = document.querySelector('.pnt-res-ventana').getBoundingClientRect(); const it = [...document.querySelectorAll('.pnt-res-item')]; return { n: it.length, cant: document.querySelector('.pnt-res').getAttribute('data-cant'), enteras: it.every((li) => { const b = li.getBoundingClientRect(); return b.left >= v.left - 2 && b.right <= v.right + 2; }) }; });
+        prueba('ficha', r.enteras, `${m}: entran las ${r.n} reseñas enteras (data-cant=${r.cant}), sin flechas`);
+        await foto(p, `051-resenas-${m}`);
+      } else if (await verEl(p, '.pnt-res')) {
         const fl = await p.evaluate(() => [...document.querySelectorAll('.pnt-res-flecha')].filter((e) => e.offsetWidth).length);
         const x0 = await p.evaluate(() => Math.round(document.querySelector('.pnt-res-item')?.getBoundingClientRect().left || 0));
         if (fl) { await tocar(p, '.pnt-res-flecha--der'); await espera(1300); }

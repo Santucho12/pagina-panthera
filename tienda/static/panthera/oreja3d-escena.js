@@ -455,7 +455,7 @@ window.PNT_OR_ESCENA = function (THREE, X) {
   }
   /* La argolla huggie en 3D: un aro (torno) con perfil de rectángulo redondeado: D de diámetro de afuera, w de ancho (a lo largo de
      su eje) y t de espesor. Se arma con el eje en z (de frente) y el punto de arriba en el origen (ahí está el agujero). */
-  function geoArgolla(D, w, t, centrado) {
+  function geoArgolla(D, w, t, centrado, phi0, phiL) {
     var Rc = D / 2 - t / 2, rr = Math.min(t, w) * 0.49, ro = Rc + t / 2, ri = Rc - t / 2, ya = w / 2, n = 5, pts = [];
     function arco(cx, cy, a0, a1) { for (var i = 0; i <= n; i++) { var u = a0 + (a1 - a0) * i / n; pts.push(new THREE.Vector2(cx + rr * Math.cos(u), cy + rr * Math.sin(u))); } }
     pts.push(new THREE.Vector2(ro, 0));                                  // mitad de la cara de afuera (ahí cierra el perfil, sin quiebre)
@@ -464,7 +464,7 @@ window.PNT_OR_ESCENA = function (THREE, X) {
     arco(ri + rr, -ya + rr, Math.PI, Math.PI * 1.5);
     arco(ro - rr, -ya + rr, Math.PI * 1.5, Math.PI * 2);
     pts.push(new THREE.Vector2(ro, 0));
-    var g = new THREE.LatheGeometry(pts, 120);
+    var g = phiL ? new THREE.LatheGeometry(pts, Math.max(12, Math.round(120 * phiL / (Math.PI * 2))), phi0, phiL) : new THREE.LatheGeometry(pts, 120);
     if (!centrado) { g.rotateX(Math.PI / 2); g.translate(0, -Rc, 0); }   // (centrado: el anillo acostado, eje vertical, para el cuff)
     return g;
   }
@@ -569,7 +569,35 @@ window.PNT_OR_ESCENA = function (THREE, X) {
   var aros = {}, vivos = [], CUFF_GIRO = F.cuffGiro || 0;
   // ear cuffs que son un anillo (no un moño): van en 3D, acostados, abrazando el borde del hélix; de frente se ve la banda que lo
   // cruza, del lado de atrás queda tapado por la oreja y apenas asoma pasando el borde
-  var CUFF_3D = { cshi: { D: 0.78, w: 0.2, t: 0.1, metal: 'plata', pave: true } };
+  var CUFF_3D = { cshi: { D: 0.78, w: 0.2, t: 0.1, metal: 'plata', pave: true },
+    // (2026-11-23) Ear cuff rectángulos gold: banda de ~3 mm con rectángulos calados (dos bordes finos unidos por barritas)
+    crec: { D: 0.8, w: 0.26, t: 0.07, metal: 'oro', calado: 9, arco: 3.84, dx: 0.17 } };   // (2026-11-24) arco abierto de ~220° que mira a la cámara ("en mobile se ve super mal": el anillo entero parecía un barril sobre el pelo) y más adentro de la oreja
+  /* Banda calada: borde de arriba + borde de abajo + n barritas verticales, todo en UNA geometría (así la lupa, la opacidad y el
+     liberar memoria la tratan como a cualquier anillo). Acostada como geoArgolla(…, true): eje vertical, centrada. */
+  function geoCalado(c) {
+    var rim = c.w * 0.17, partes = [];
+    var L = c.arco || Math.PI * 2, p0 = -L / 2;      // arco: solo la parte que mira a la cámara (+z), como un cuff abierto en C
+    [1, -1].forEach(function (s) { var r = geoArgolla(c.D, rim, c.t, true, c.arco ? p0 : undefined, c.arco ? L : undefined); r.translate(0, s * (c.w - rim) / 2, 0); partes.push(r); });
+    var Rc = c.D / 2 - c.t / 2, alto = c.w - rim * 1.2, ancho = c.t * 0.75;
+    for (var i = 0; i < c.calado; i++) {
+      var ang = c.arco ? p0 + i / (c.calado - 1) * L : (i + 0.5) / c.calado * Math.PI * 2, b = new THREE.BoxGeometry(ancho, alto, c.t * 0.92, 1, 1, 1);
+      b.translate(0, 0, Rc); b.rotateY(ang); partes.push(b);
+    }
+    var attrs = { position: [], normal: [], uv: [] };
+    partes.forEach(function (p) {
+      var q = p.index ? p.toNonIndexed() : p;
+      Object.keys(attrs).forEach(function (n) { var at = q.getAttribute(n); if (at) attrs[n].push(at.array); });
+      p.dispose(); if (q !== p) q.dispose();
+    });
+    var g = new THREE.BufferGeometry();
+    Object.keys(attrs).forEach(function (n) {
+      var tot = attrs[n].reduce(function (s, a) { return s + a.length; }, 0), arr = new Float32Array(tot), o = 0;
+      attrs[n].forEach(function (a) { arr.set(a, o); o += a.length; });
+      g.setAttribute(n, new THREE.BufferAttribute(arr, n === 'uv' ? 2 : 3));
+    });
+    g.computeBoundingSphere();
+    return g;
+  }
   function crearAro(k, hueco) {
     var c = AR[k], tex = textura(k), esCuff = c.tipo === 'cuff';
     var piv = new THREE.Group(); scene.add(piv);
@@ -578,7 +606,15 @@ window.PNT_OR_ESCENA = function (THREE, X) {
     var a = { k: k, hueco: hueco, piv: piv, col: col, alto: alto, ancho: ancho, th: 0, om: 0, thD: 0, omD: 0, ph: 0, ov: 0, vol: null, sale: null, lupa: 0, hov: 0,
       barrido: -1, esc: 0.001, semilla: Math.random() * 10, pre: new THREE.Vector3(), velX: 0, uCorte: { value: 0 }, uCuff: { value: esCuff ? 1 : 0 }, mallas: [] };
     var g = c.arg;
-    if (!esCuff) {
+    if (!esCuff && c.sa) {
+      /* (2026-11-23) PARES sin argolla 3D: la foto es el aro entero (recortado de su foto puesta, de perfil como esta oreja), colgado
+         del lugar por su punto (cx, ag). El grupo del dije queda igual que en los solitarios: así se hamaca con el mismo péndulo
+         (los pasantes, c.pas, van fijos). */
+      a.D = 0; a.t = 0; a.fe = 1;
+      var dijeS = new THREE.Group(); dijeS.position.set(0, 0, 0.03); col.add(dijeS); a.dije = dijeS; a.giroD = 0;
+      a.contacto = contactoDe(0.12); piv.add(a.contacto);
+    }
+    if (!esCuff && !c.sa) {
       var D = g && g.abajo - g.arriba > 0.05 ? (g.abajo - g.arriba) * alto : 1.15;
       D = Math.max(0.85, Math.min(1.75, D));
       /* (2026-11-14, realismo) A ESCALA REAL: la oreja de la foto mide ~6,1 cm (1 unidad = 1 cm) y una argollita de estas, 1,1–1,2 cm.
@@ -608,10 +644,10 @@ window.PNT_OR_ESCENA = function (THREE, X) {
     }
     var c3 = esCuff && CUFF_3D[k];
     if (c3) {
-      a.geoA = geoArgolla(c3.D, c3.w, c3.t, true);
+      a.geoA = c3.calado ? geoCalado(c3) : geoArgolla(c3.D, c3.w, c3.t, true);
       var anillo = new THREE.Mesh(a.geoA, matArgolla(c3.metal)); anillo.castShadow = true; anillo.renderOrder = 2; anillo.userData.aro = a;
       // su centro, adentro del pliegue del hélix: un poco hacia adentro del borde y un poco hacia atrás
-      if (F.bordeCuff) { var bc = aMundo(F.bordeCuff[0], F.bordeCuff[1]), ac = aMundo(F.agujeros.cuff[0], F.agujeros.cuff[1]); anillo.position.set(bc.x - ac.x + LADO * 0.13, bc.y - ac.y, -0.16); }
+      if (F.bordeCuff) { var bc = aMundo(F.bordeCuff[0], F.bordeCuff[1]), ac = aMundo(F.agujeros.cuff[0], F.agujeros.cuff[1]); anillo.position.set(bc.x - ac.x + LADO * 0.13 + (c3.dx || 0), bc.y - ac.y, -0.16); }
       col.add(anillo); a.arg = anillo; a.malla = anillo; a.mallas.push(anillo);
       if (c3.pave) { a.pave = pave(c3.D, c3.w, c3.t, -1.9, 1.9, true); anillo.add(a.pave); }
       aros[k] = a; vivos.push(a);
@@ -626,7 +662,7 @@ window.PNT_OR_ESCENA = function (THREE, X) {
     if (!esCuff) {
       a.matProf = profDe(tex, a); m.customDepthMaterial = a.matProf;
       var cxc = g ? g.cxCorte : c.cx, yc = g ? g.corte : c.ag;
-      m.position.set(-(cxc - c.cx) * ancho, -(c.ag - yc) * alto - a.t * 0.5, 0);     // el cuello del dije, justo debajo de la argolla
+      if (!c.sa) m.position.set(-(cxc - c.cx) * ancho, -(c.ag - yc) * alto - a.t * 0.5, 0);     // el cuello del dije, justo debajo de la argolla
       a.dije.add(m);
     } else {
       col.add(m);
@@ -876,6 +912,7 @@ window.PNT_OR_ESCENA = function (THREE, X) {
           a.dije.rotation.z = a.thD - a.th + Math.sin(tiempo * 1.2 + a.semilla) * 0.02 * asoma;
           a.dije.rotation.x = -MOV.inclina + a.ph;
           a.dije.rotation.y = a.giroD + Math.sin(lupaT * 0.8) * 0.45 * a.lupa;     // en la lupa, el dije gira despacio y muestra su volumen
+          if (AR[a.k].pas) { a.dije.rotation.z = 0; a.dije.rotation.x = 0; a.col.rotation.z = 0; }      // pasante: fijo al lóbulo
           var abre = -LADO * (Math.PI / 2 - AG[a.hueco].abre);                    // si cambia de agujero, se acomoda a ese
           if (a.arg) a.arg.rotation.y += (abre - a.arg.rotation.y) * Math.min(1, dt * 6);
         } else { a.col.rotation.z = CUFF_GIRO; a.col.rotation.x = 0; a.th = a.om = 0; }

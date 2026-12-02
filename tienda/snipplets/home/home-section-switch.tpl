@@ -4,6 +4,56 @@
 
 	<section class="section-slider-home" data-store="home-slider">
 
+		{# Panthera (2026-11-18, "el video del hero tarda demasiado, sobre todo en mobile"): el video del hero se arma ACÁ, mientras el
+		   navegador todavía lee la página, y arranca solo. Antes lo armaba marca.js, que corre con la página entera leída (en un celular
+		   con 4G, a los ~9 s) y el video arrancaba a los ~13 s. marca.js (heroVideo) usa esta caja y le suma el cartel, el oscurecido y
+		   la pausa cuando no se ve. Si este script no estuviera, marca.js la arma como antes.
+		   (2026-11-18) Celular: se probó el video nuevo de Kling (video-hero-m2 / m3) y el usuario pidió volver al de antes: video-hero-m.
+		   (2026-11-26) A este comentario le faltaba el cierre desde el 18/11: el script de abajo y el resto de la sección quedaban
+		   comentados (el video lo armaba marca.js, más tarde, y la sección del slider quedaba sin cerrar).
+		   (2026-11-26, campaña "50 % OFF") El cartel del hero viene escrito acá (snipplets/panthera/hero-oferta.tpl) y el script lo mete en la
+		   caja del video: se ve desde el primer dibujo (antes lo armaba marca.js al final de la carga). #}
+		{% include 'snipplets/panthera/hero-oferta.tpl' %}
+		<script>
+			(function () {
+				var sec = document.currentScript && document.currentScript.parentNode;
+				if (!sec || !window.matchMedia) { return; }
+				var m = window.matchMedia('(max-width: 767px)').matches;
+				var caja = document.createElement('div');
+				caja.className = 'pnt-hero-v';
+				caja.setAttribute('data-pnt-temprano', '');
+				// (2026-12-01, pedido: "la última foto que tengo en descargas como hero section, tanto en desktop como en mobile, quitar el video
+				// momentáneamente") Navidad: el hero es una FOTO (hero/navidad.webp; diseño en navidad.css). Para volver al video: foto = ''
+				// (y HERO_FOTO = '' en marca.js, que hace lo mismo en la vista previa).
+				var foto = "{{ 'panthera/hero/navidad.webp' | static_url }}";
+				if (foto) {
+					var im = document.createElement('img');
+					im.className = 'pnt-hero-foto-img'; im.alt = ''; im.decoding = 'async';
+					im.setAttribute('aria-hidden', 'true'); im.setAttribute('fetchpriority', 'high');
+					// los armadores 3D esperan a que el hero esté andando (antes: el video) para armarse sin pelearle el procesador
+					var listo = function () { document.documentElement.classList.add('pnt-hero-andando'); };
+					im.addEventListener('load', listo); im.addEventListener('error', listo);
+					im.src = foto;
+					caja.appendChild(im);
+					document.documentElement.classList.add('pnt-hero-foto');
+				} else {
+				var vel = m ? 0.811 : 0.892;      // (2026-11-26) compu un 10 % más rápido ("en desktop se ve demasiado lento"): 0,811 → 0,892; celular igual
+				var v = document.createElement('video');
+				v.muted = true; v.defaultMuted = true; v.defaultPlaybackRate = vel; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+				v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+				v.poster = m ? "{{ 'panthera/hero/video-hero-m.webp' | static_url }}" : "{{ 'panthera/hero/video-hero.webp' | static_url }}";
+				v.src = m ? "{{ 'panthera/hero/video-hero-m.mp4' | static_url }}" : "{{ 'panthera/hero/video-hero.mp4' | static_url }}";
+				v.addEventListener('loadedmetadata', function () { v.playbackRate = vel; });
+				v.addEventListener('playing', function () { document.documentElement.classList.add('pnt-hero-andando'); }, { once: true });
+				caja.appendChild(v);
+				}
+				var cartel = sec.querySelector('.pnt-hero-cartel');      // (2026-11-26) el cartel de la oferta, escrito arriba (hero-oferta.tpl)
+				if (cartel) { caja.appendChild(cartel); }
+				sec.insertBefore(caja, sec.firstChild);
+				document.documentElement.classList.add('pnt-hero-video');
+			})();
+		</script>
+
 		{{ component('nubesdk-slot', { type: 'before_section_slider' }) }}
 
 		{% if show_help or (show_component_help and not (has_main_slider or has_mobile_slider)) %}

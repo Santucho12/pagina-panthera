@@ -12,9 +12,9 @@ from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(AQUI, 'artefacto')
 TMP = os.path.join(AQUI, 'tmp')
-ESRGAN = r'C:\Users\AMDRYZEN7\Desktop\Trabajos Freelance\Pagina Panthera\herramientas\armador\realesrgan\realesrgan-ncnn-vulkan.exe'
+ESRGAN = os.path.join(AQUI, '..', 'armador', 'realesrgan', 'realesrgan-ncnn-vulkan.exe')
 for d in (SALIDA, os.path.join(SALIDA, 'aros'), os.path.join(SALIDA, 'aros-hd'), TMP): os.makedirs(d, exist_ok=True)
-sys.path.insert(0, r'C:\Users\AMDRYZEN7\Desktop\Trabajos Freelance\Pagina Panthera\herramientas\armador')
+sys.path.insert(0, os.path.join(AQUI, '..', 'armador'))
 from recorte import relieve  # noqa: E402  (el mismo relieve de los charms)
 
 # clave: (parte del nombre en la tienda, foto: 'estudio' colgado del acrílico u 'oreja' puesto, índice de foto)

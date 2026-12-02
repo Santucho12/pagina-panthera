@@ -1,0 +1,372 @@
+/* ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   NAVIDAD (2026-12-01). Pedidos del usuario:
+   · "La última foto que tengo en descargas como hero section, tanto en desktop como en mobile, quitar el video momentáneamente.
+      Hay que darle un aspecto navideño no solo al hero sino a toda la web. Además reemplazar el cartel con 40% de transferencia + 10% off,
+      etcétera, y todo lo que hable de 50% de descuento por esto: 3x2 en todos los productos, combinás como quieras · 20% off efectivo o
+      transferencia · 3 y 6 cuotas sin interés".
+   · "Que cada determinado tiempo aparezcan unos efectos navideños en la web, como un gorrito de Navidad. Puede ser un dulce, etc."
+   Una Navidad rosa y dorada, con la paleta de la marca (rosa, dorado, blanco), como la foto. Los dibujos (arbolito, dulces, gorro) van con
+   sus colores de siempre, como las referencias que pasó el usuario.
+   Lo que se mueve lo arma navidad.js. Para sacar todo esto: quitar navidad.css y navidad.js de layout.tpl y de agregarMarca() en
+   tienda-local.mjs, y volver el hero al video (foto = '' en snipplets/home/home-section-switch.tpl y HERO_FOTO = '' en marca.js).
+   1. Hero con la foto · 2. Cartel de la promo (un regalo, con el arbolito y los dulces asomando) · 3. Nieve y adornos del hero
+   · 4. Franja rosa · 5. Dibujos en los títulos · 7. Tarjeta roja de Ofertas · 8. Nieve del pie · 9. Sorpresas que aparecen cada tanto
+   ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+:root {
+    /* copo de nieve (se usa como máscara: se pinta con background) */
+    --pnt-copo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.6 4.4 12 6.6l2.4-2.2M9.6 19.6l2.4-2.2 2.4 2.2M4.3 10.4l3.2-.95-.75-3.2M19.7 13.6l-3.2.95.75 3.2M4.3 13.6l3.2.95-.75 3.2M19.7 10.4l-3.2-.95.75-3.2'/%3E%3C/svg%3E");
+    /* estrella de cuatro puntas (destello) */
+    --pnt-destello: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5c.9 6.4 4.1 9.6 10.5 10.5-6.4.9-9.6 4.1-10.5 10.5-.9-6.4-4.1-9.6-10.5-10.5C7.9 11.1 11.1 7.9 12 1.5z'/%3E%3C/svg%3E");
+    /* (2026-12-01, pedido: "utilizá estos" con un arbolito, dulces y un gorro de Papá Noel de referencia) dibujos propios en ese estilo,
+       con sus colores de siempre (rojo, verde, blanco): excepción a la paleta pedida por el usuario. Los genera iconos.mjs (scratchpad). */
+    --pnt-ic-arbol: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2076%27%3E%3Crect%20x%3D%2727%27%20y%3D%2761%27%20width%3D%2710%27%20height%3D%2713%27%20rx%3D%272%27%20fill%3D%27%238A5A2B%27%2F%3E%3Cpath%20d%3D%27M4%2063%2032%2029l28%2034c-9%204.5-47%204.5-56%200z%27%20fill%3D%27%232E8B4E%27%2F%3E%3Cpath%20d%3D%27M9%2047%2032%2017l23%2030c-8%204-38%204-46%200z%27%20fill%3D%27%2336A15B%27%2F%3E%3Cpath%20d%3D%27M15%2030%2032%207l17%2023c-6%203.6-28%203.6-34%200z%27%20fill%3D%27%2341B468%27%2F%3E%3Cpath%20d%3D%27M9%2061c9%203.2%2037%203.2%2046%200M14%2045c8%203%2028%203%2036%200M19%2028.6c6%202.4%2020%202.4%2026%200%27%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%27.1%204.4%27%2F%3E%3Ccircle%20cx%3D%2721%27%20cy%3D%2754%27%20r%3D%273.3%27%20fill%3D%27%23D62828%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2756%27%20r%3D%273.3%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%2733%27%20cy%3D%2739%27%20r%3D%273%27%20fill%3D%27%23D62828%27%2F%3E%3Ccircle%20cx%3D%2725%27%20cy%3D%2722%27%20r%3D%272.6%27%20fill%3D%27%23F5C02E%27%2F%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2724%27%20r%3D%272.5%27%20fill%3D%27%23D62828%27%2F%3E%3Ccircle%20cx%3D%2747%27%20cy%3D%2744%27%20r%3D%272.7%27%20fill%3D%27%23F5C02E%27%2F%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%2742%27%20r%3D%272.5%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Cpath%20d%3D%27M32%20.8l2.4%204.9%205.4.8-3.9%203.8.9%205.4L32%2013.1l-4.8%202.6.9-5.4-3.9-3.8%205.4-.8z%27%20fill%3D%27%23F5C02E%27%20stroke%3D%27%23E0A81E%27%20stroke-width%3D%27.7%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-ic-baston: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2078%27%3E%3Cpath%20d%3D%27M12%2073V24a10%2010%200%200%201%2020%200v6%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%2711.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%2073V24a10%2010%200%200%201%2020%200v6%27%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%278.6%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%2073V24a10%2010%200%200%201%2020%200v6%27%20fill%3D%27none%27%20stroke%3D%27%23D62828%27%20stroke-width%3D%278.6%27%20stroke-dasharray%3D%275.2%205.2%27%2F%3E%3Cpath%20d%3D%27M9.6%2068V25%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.55%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-ic-chupetin: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2078%27%3E%3Crect%20x%3D%2722.4%27%20y%3D%2736%27%20width%3D%273.2%27%20height%3D%2740%27%20rx%3D%271.6%27%20fill%3D%27%23D9A25B%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%2719.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cg%20fill%3D%27%23D62828%27%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(0%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(45%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(90%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(135%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(180%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(225%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(270%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(315%2024%2022)%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%2719.5%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%273%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cellipse%20cx%3D%2715.5%27%20cy%3D%2713%27%20rx%3D%274.4%27%20ry%3D%272.4%27%20fill%3D%27%23FFFFFF%27%20opacity%3D%27.55%27%20transform%3D%27rotate(-38%2015.5%2013)%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-ic-caramelo: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2078%2040%27%3E%3Cdefs%3E%3CclipPath%20id%3D%27k%27%3E%3Crect%20x%3D%2717%27%20y%3D%278%27%20width%3D%2744%27%20height%3D%2724%27%20rx%3D%2712%27%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M21%2020%204%207c-2.4%204-2.4%2022%200%2026z%27%20fill%3D%27%23D62828%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M57%2020%2074%207c2.4%204%202.4%2022%200%2026z%27%20fill%3D%27%23D62828%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%2F%3E%3Crect%20x%3D%2717%27%20y%3D%278%27%20width%3D%2744%27%20height%3D%2724%27%20rx%3D%2712%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cg%20clip-path%3D%27url(%23k)%27%20fill%3D%27%23D62828%27%3E%3Cpath%20d%3D%27M16%2034%2026%206h6.4L22.4%2034z%27%2F%3E%3Cpath%20d%3D%27M28.6%2034l10-28H45L35%2034z%27%2F%3E%3Cpath%20d%3D%27M41.2%2034l10-28h6.4l-10%2028z%27%2F%3E%3Cpath%20d%3D%27M53.8%2034l10-28h6.4l-10%2028z%27%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2717%27%20y%3D%278%27%20width%3D%2744%27%20height%3D%2724%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M24%2013.5c6-2.4%2018-2.4%2028%200%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%20opacity%3D%27.6%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-ic-gorro: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2080%2062%27%3E%3Cpath%20d%3D%27M27%2041C34%2027%2044%2012%2060%206c7%209%2011%2021%2012%2035z%27%20fill%3D%27%23D62828%27%2F%3E%3Cpath%20d%3D%27M60%206c7%209%2011%2021%2012%2035l-7%20.5C64%2028%2062%2016%2060%206z%27%20fill%3D%27%23A61E1E%27%20opacity%3D%27.6%27%2F%3E%3Cpath%20d%3D%27M60%206C45%205%2025%2013%2013%2037l7.5%203.6C28%2024%2042%2016%2057%2015z%27%20fill%3D%27%23D62828%27%2F%3E%3Cpath%20d%3D%27M57%2015C44%2017%2031%2025%2022%2039%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.75%27%2F%3E%3Cpath%20d%3D%27M52%208.6C41%2010%2029%2017%2021%2028%27%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.35%27%2F%3E%3Crect%20x%3D%2724%27%20y%3D%2737%27%20width%3D%2752%27%20height%3D%2715%27%20rx%3D%277.5%27%20fill%3D%27%23FFFFFF%27%20stroke%3D%27%23E4E4E4%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M30%2047.6c4%201.6%208%201.6%2012%200M46%2048.2c4%201.4%208%201.4%2012%200M61%2047.4c3%201.2%206%201.2%209%200%27%20stroke%3D%27%23E4E4E4%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%2743%27%20r%3D%277.6%27%20fill%3D%27%23FFFFFF%27%20stroke%3D%27%23E4E4E4%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M8.8%2042.6c1.7%202.1%205.3%202.5%207.4.6%27%20stroke%3D%27%23E4E4E4%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-ic-dulces: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20104%27%3E%3Csvg%20x%3D%276%27%20y%3D%2714%27%20width%3D%2752%27%20height%3D%2784%27%20viewBox%3D%270%200%2048%2078%27%20%3E%3Crect%20x%3D%2722.4%27%20y%3D%2736%27%20width%3D%273.2%27%20height%3D%2740%27%20rx%3D%271.6%27%20fill%3D%27%23D9A25B%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%2719.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cg%20fill%3D%27%23D62828%27%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(0%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(45%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(90%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(135%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(180%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(225%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(270%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(315%2024%2022)%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%2719.5%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%273%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cellipse%20cx%3D%2715.5%27%20cy%3D%2713%27%20rx%3D%274.4%27%20ry%3D%272.4%27%20fill%3D%27%23FFFFFF%27%20opacity%3D%27.55%27%20transform%3D%27rotate(-38%2015.5%2013)%27%2F%3E%3C%2Fsvg%3E%3Csvg%20x%3D%27118%27%20y%3D%276%27%20width%3D%2740%27%20height%3D%2778%27%20viewBox%3D%270%200%2040%2078%27%20%3E%3Cpath%20d%3D%27M12%2073V24a10%2010%200%200%201%2020%200v6%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%2711.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%2073V24a10%2010%200%200%201%2020%200v6%27%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%278.6%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%2073V24a10%2010%200%200%201%2020%200v6%27%20fill%3D%27none%27%20stroke%3D%27%23D62828%27%20stroke-width%3D%278.6%27%20stroke-dasharray%3D%275.2%205.2%27%2F%3E%3Cpath%20d%3D%27M9.6%2068V25%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.55%27%2F%3E%3C%2Fsvg%3E%3Csvg%20x%3D%2752%27%20y%3D%270%27%20width%3D%2762%27%20height%3D%27100%27%20viewBox%3D%270%200%2048%2078%27%20%3E%3Crect%20x%3D%2722.4%27%20y%3D%2736%27%20width%3D%273.2%27%20height%3D%2740%27%20rx%3D%271.6%27%20fill%3D%27%23D9A25B%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%2719.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cg%20fill%3D%27%23D62828%27%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(0%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(45%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(90%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(135%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(180%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(225%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(270%2024%2022)%27%2F%3E%3Cpath%20d%3D%27M24%2022C23%2014%2027%206.6%2035%204.6%2033%2011%2030%2017%2024%2022z%27%20transform%3D%27rotate(315%2024%2022)%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%2719.5%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2722%27%20r%3D%273%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cellipse%20cx%3D%2715.5%27%20cy%3D%2713%27%20rx%3D%274.4%27%20ry%3D%272.4%27%20fill%3D%27%23FFFFFF%27%20opacity%3D%27.55%27%20transform%3D%27rotate(-38%2015.5%2013)%27%2F%3E%3C%2Fsvg%3E%3Csvg%20x%3D%27104%27%20y%3D%2764%27%20width%3D%2770%27%20height%3D%2736%27%20viewBox%3D%270%200%2078%2040%27%20%3E%3Cdefs%3E%3CclipPath%20id%3D%27k%27%3E%3Crect%20x%3D%2717%27%20y%3D%278%27%20width%3D%2744%27%20height%3D%2724%27%20rx%3D%2712%27%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M21%2020%204%207c-2.4%204-2.4%2022%200%2026z%27%20fill%3D%27%23D62828%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M57%2020%2074%207c2.4%204%202.4%2022%200%2026z%27%20fill%3D%27%23D62828%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%2F%3E%3Crect%20x%3D%2717%27%20y%3D%278%27%20width%3D%2744%27%20height%3D%2724%27%20rx%3D%2712%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cg%20clip-path%3D%27url(%23k)%27%20fill%3D%27%23D62828%27%3E%3Cpath%20d%3D%27M16%2034%2026%206h6.4L22.4%2034z%27%2F%3E%3Cpath%20d%3D%27M28.6%2034l10-28H45L35%2034z%27%2F%3E%3Cpath%20d%3D%27M41.2%2034l10-28h6.4l-10%2028z%27%2F%3E%3Cpath%20d%3D%27M53.8%2034l10-28h6.4l-10%2028z%27%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2717%27%20y%3D%278%27%20width%3D%2744%27%20height%3D%2724%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%23A61E1E%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M24%2013.5c6-2.4%2018-2.4%2028%200%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%20opacity%3D%27.6%27%2F%3E%3C%2Fsvg%3E%3C%2Fsvg%3E");
+    /* (2026-12-01) moño, copos y bolas como imágenes de una pieza: van dentro de cosas que se mueven todo el tiempo (el cartel flota, la
+       franja corre) y cada pieza de más se recalcula en cada cuadro */
+    --pnt-mono: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20120%2064%27%3E%3Cpath%20d%3D%27M57%2033%2042%2060l8-4%205%207%207-28z%27%20fill%3D%27%23F29AB7%27%2F%3E%3Cpath%20d%3D%27M63%2033%2078%2060l-8-4-5%207-7-28z%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Cpath%20d%3D%27M60%2030C48%2010%2022%202%2012%2014%204%2024%2014%2038%2034%2036c10-1%2020-3%2026-6z%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Cpath%20d%3D%27M58%2030C46%2018%2028%2012%2021%2018c-5%205%201%2012%2013%2012h24z%27%20fill%3D%27%23EE779F%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20d%3D%27M60%2030c12-20%2038-28%2048-16%208%2010-2%2024-22%2022-10-1-20-3-26-6z%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Cpath%20d%3D%27M62%2030c12-12%2030-18%2037-12%205%205-1%2012-13%2012H62z%27%20fill%3D%27%23EE779F%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20d%3D%27M17%2015c5-6%2014-7%2021-4%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%20opacity%3D%27.7%27%2F%3E%3Cpath%20d%3D%27M84%2011c7-3%2015-2%2020%204%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%20opacity%3D%27.7%27%2F%3E%3Crect%20x%3D%2752%27%20y%3D%2723%27%20width%3D%2716%27%20height%3D%2715%27%20rx%3D%276%27%20fill%3D%27%23EE779F%27%2F%3E%3Crect%20x%3D%2755%27%20y%3D%2725.5%27%20width%3D%276%27%20height%3D%273.5%27%20rx%3D%271.75%27%20fill%3D%27%23fff%27%20opacity%3D%27.55%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-copo-oro: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23EEC049%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5v19M3.8%207.25l16.4%209.5M3.8%2016.75l16.4-9.5M9.6%204.4%2012%206.6l2.4-2.2M9.6%2019.6l2.4-2.2%202.4%202.2M4.3%2010.4l3.2-.95-.75-3.2M19.7%2013.6l-3.2.95.75%203.2M4.3%2013.6l3.2.95-.75%203.2M19.7%2010.4l-3.2-.95.75-3.2%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-copo-blanco: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.5v19M3.8%207.25l16.4%209.5M3.8%2016.75l16.4-9.5M9.6%204.4%2012%206.6l2.4-2.2M9.6%2019.6l2.4-2.2%202.4%202.2M4.3%2010.4l3.2-.95-.75-3.2M19.7%2013.6l-3.2.95.75%203.2M4.3%2013.6l3.2.95-.75%203.2M19.7%2010.4l-3.2-.95.75-3.2%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-bola-rosa: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2046%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27e%27%20cx%3D%27.5%27%20cy%3D%27.62%27%20r%3D%27.6%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23F4ACC4%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23EE779F%27%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%27b%27%20cx%3D%27.34%27%20cy%3D%27.3%27%20r%3D%27.3%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%27.95%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%27t%27%20x1%3D%270%27%20x2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23EAB838%27%2F%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23EDC45F%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23EAB838%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2713.5%27%20y%3D%270%27%20width%3D%2713%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27url(%23t)%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2726%27%20r%3D%2719.5%27%20fill%3D%27url(%23e)%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%2726.5%27%20rx%3D%2718.6%27%20ry%3D%272%27%20fill%3D%27rgba(238%2C192%2C73%2C.75)%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2726%27%20r%3D%2719.5%27%20fill%3D%27url(%23b)%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-bola-oro: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2046%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27e%27%20cx%3D%27.5%27%20cy%3D%27.62%27%20r%3D%27.6%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23EDC45F%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23EAB838%27%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%27b%27%20cx%3D%27.34%27%20cy%3D%27.3%27%20r%3D%27.3%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%27.95%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%27t%27%20x1%3D%270%27%20x2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23EAB838%27%2F%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23EDC45F%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23EAB838%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2713.5%27%20y%3D%270%27%20width%3D%2713%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27url(%23t)%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2726%27%20r%3D%2719.5%27%20fill%3D%27url(%23e)%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%2726.5%27%20rx%3D%2718.6%27%20ry%3D%272%27%20fill%3D%27rgba(255%2C255%2C255%2C.6)%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2726%27%20r%3D%2719.5%27%20fill%3D%27url(%23b)%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-bola-blanca: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2046%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27e%27%20cx%3D%27.5%27%20cy%3D%27.62%27%20r%3D%27.6%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23FFFFFF%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23F4ACC4%27%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%27b%27%20cx%3D%27.34%27%20cy%3D%27.3%27%20r%3D%27.3%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%27.95%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%27t%27%20x1%3D%270%27%20x2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23EAB838%27%2F%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23EDC45F%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23EAB838%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%2713.5%27%20y%3D%270%27%20width%3D%2713%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27url(%23t)%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2726%27%20r%3D%2719.5%27%20fill%3D%27url(%23e)%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%2726.5%27%20rx%3D%2718.6%27%20ry%3D%272%27%20fill%3D%27rgba(238%2C192%2C73%2C.75)%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2726%27%20r%3D%2719.5%27%20fill%3D%27url(%23b)%27%2F%3E%3C%2Fsvg%3E");
+    --pnt-bola-estrella: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2046%27%3E%3Cpath%20fill%3D%27%23EEC049%27%20d%3D%27M20%207c1.5%2010.7%206.8%2016%2017.5%2017.5C26.8%2026%2021.5%2031.3%2020%2042c-1.5-10.7-6.8-16-17.5-17.5C13.2%2023%2018.5%2017.7%2020%207z%27%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ── 1. Hero con la foto (en vez del video) ──────────────────────────────────────────────────────────────────────────────────
+   Compu y tablet: la foto es vertical (1066 × 1600): a todo el ancho se vería borrosa y recortada a una franja. Va a la derecha a todo el
+   alto (sin agrandarla de más), fundida hacia la izquierda con un fondo rosa claro con destellos dorados, donde va el cartel.
+   Celular: la foto ocupa todo el hero, como el video. */
+html body.template-home .section-slider-home {      /* el lugar reservado del primer cuadro (paginas.css 13 usaba el póster del video) */
+    background: linear-gradient(180deg, rgba(244, 172, 196, 0.1), rgba(244, 172, 196, 0.24)), var(--pnt-blanco);
+}
+html.pnt-hero-foto .pnt-hero-v {
+    --foto: 58%;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%23EEC049' fill-opacity='.6'%3E%3Cpath d='M40 24c.7 5 3.2 7.5 8.2 8.2-5 .7-7.5 3.2-8.2 8.2-.7-5-3.2-7.5-8.2-8.2 5-.7 7.5-3.2 8.2-8.2z'/%3E%3Cpath d='M166 118c.5 3.4 2.2 5.1 5.6 5.6-3.4.5-5.1 2.2-5.6 5.6-.5-3.4-2.2-5.1-5.6-5.6 3.4-.5 5.1-2.2 5.6-5.6z'/%3E%3Ccircle cx='121' cy='58' r='1.6'/%3E%3Ccircle cx='68' cy='152' r='1.3'/%3E%3Ccircle cx='192' cy='30' r='1.2'/%3E%3Ccircle cx='22' cy='192' r='1.5'/%3E%3C/g%3E%3Cg fill='%23F4ACC4'%3E%3Ccircle cx='150' cy='190' r='2'/%3E%3Ccircle cx='96' cy='104' r='1.4'/%3E%3Ccircle cx='205' cy='160' r='1.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 220px 220px repeat,
+        radial-gradient(70% 62% at 6% 16%, rgba(244, 172, 196, 0.5), rgba(244, 172, 196, 0) 72%),
+        radial-gradient(60% 55% at 32% 104%, rgba(238, 192, 73, 0.18), rgba(238, 192, 73, 0) 70%),
+        linear-gradient(180deg, rgba(244, 172, 196, 0.1), rgba(244, 172, 196, 0.26)),
+        var(--pnt-blanco);
+}
+html.pnt-hero-foto .pnt-hero-v .pnt-hero-foto-img {
+    position: absolute; top: 0; right: 0; bottom: 0; z-index: 0;
+    display: block; width: var(--foto); height: 100%; max-width: none;
+    object-fit: cover; object-position: 50% 58%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%); mask-image: linear-gradient(90deg, transparent 0, #000 24%);
+}
+@media (max-width: 1023px) { html.pnt-hero-foto .pnt-hero-v { --foto: 54%; } }
+/* Celular (2026-12-01, pedido: "en mobile el cartel de la promo no debe tapar la bolsa que dice Panthera"): el cartel va ARRIBA, debajo de
+   las luces, y la foto empieza debajo de él (su borde de arriba se funde con el rosa). Así se ven las pulseras, los anillos y la caja con el
+   logo enteros, y el cartel no choca con el botón de WhatsApp ni con el aviso de cookies (abajo). */
+@media (max-width: 767px) {
+    /* La foto (720 px de alto: ~0,45 de su tamaño) empieza DETRÁS del cartel, donde está el suéter borroso; debajo del cartel quedan las
+       pulseras y los anillos, y la caja con el logo a media pantalla, arriba del aviso de cookies y del botón de WhatsApp. */
+    html.pnt-hero-foto .pnt-hero-v { --cartel-arriba: 128px; }
+    html.pnt-hero-foto .pnt-hero-v .pnt-hero-foto-img {
+        top: 120px; bottom: auto; width: 100%; height: 720px;
+        object-position: 40% 0;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 90px), transparent);
+        mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 90px), transparent);
+    }
+}
+
+/* ── 2. Cartel de la promoción: un regalo con su moño rosa (hero-oferta.tpl) ───────────────────────────────────────────────── */
+html .pnt-hero-v .pnt-hero-cartel.pnt-hon {
+    --w: clamp(300px, 25vw, 392px);
+    overflow: visible;
+    width: var(--w);
+    flex-direction: column; align-items: center; gap: 0; text-align: center;
+    padding: clamp(34px, 2.8vw, 44px) clamp(22px, 2vw, 32px) clamp(18px, 1.6vw, 24px);
+    /* el vidrio blanco va en ::before (abajo), para que el arbolito y los dulces puedan asomar DETRÁS del cartel. Sin desenfoque: detrás
+       cae la nieve y el desenfoque se recalcularía en cada cuadro (el cartel es casi opaco, no se nota). */
+    background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* Se pone de pie al llegar (como antes) y flota 4 veces; después queda quieto. Flotando para siempre, todo lo de adentro del cartel se
+   recalculaba en cada cuadro (medido con la página quieta: ~12 ms por cuadro con este cartel, que tiene más piezas que el anterior). */
+html .pnt-hero-v .pnt-hero-cartel.pnt-hon { animation: pnt-cartel-pie 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both, pnt-cartel-flota 5s ease-in-out 1.8s 4 both; }
+.pnt-hon::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.84));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(244, 172, 196, 0.6), 0 32px 60px -30px rgba(238, 119, 159, 0.6);
+}
+/* (2026-12-01, pedido: "utilizá estos… flotando por la web o ponelo donde quieras") En compu, el arbolito asoma por la izquierda del cartel
+   y los dulces por arriba, detrás, como en las referencias del usuario. En celular no hay lugar: el cartel va de lado a lado. */
+.pnt-hon-asoma { position: absolute; z-index: -2; display: block; pointer-events: none; background: center / contain no-repeat; }
+.pnt-hon-arbol { left: -74px; bottom: 18px; width: 118px; height: 140px; background-image: var(--pnt-ic-arbol); rotate: -6deg; transform-origin: 70% 100%; }
+.pnt-hon-dulces { right: 10px; top: -78px; width: 156px; height: 90px; background-image: var(--pnt-ic-dulces); }
+@media (max-width: 767px) { .pnt-hon-asoma { display: none; } }
+@media (min-width: 768px) {
+    /* centrado en la parte rosa (a la izquierda de la foto), debajo de la barra de navegación */
+    html.pnt-hero-foto .pnt-hero-v .pnt-hero-cartel.pnt-hon {
+        left: calc((100% - var(--foto) - var(--w)) / 2); right: auto;
+        top: 118px; bottom: 30px; margin-block: auto; height: -webkit-fit-content; height: fit-content;
+    }
+}
+.pnt-hon-mono {
+    position: absolute; left: 50%; top: 0; z-index: 1; display: block; width: clamp(86px, 7vw, 112px); aspect-ratio: 120 / 64;
+    background: var(--pnt-mono) center / contain no-repeat;
+    translate: -50% -60%; filter: drop-shadow(0 6px 8px rgba(238, 119, 159, 0.3)); pointer-events: none;
+}
+.pnt-hon-k {      /* "NAVIDAD" entre dos copos dorados (fondos, no piezas aparte) */
+    display: inline-block; padding: 0 25px 0 calc(25px + 0.32em);
+    background: var(--pnt-copo-oro) 0 50% / 15px 15px no-repeat, var(--pnt-copo-oro) 100% 50% / 15px 15px no-repeat;
+    font-size: clamp(10.5px, 0.8vw, 12.5px); font-weight: 800; letter-spacing: 0.32em; line-height: 1.2; text-transform: uppercase; color: var(--pnt-gris);
+}
+.pnt-hon-g { display: flex; flex-direction: column; align-items: center; }
+.pnt-hon-n { margin-top: 8px; font-size: clamp(92px, 7.6vw, 128px); font-weight: 800; line-height: 0.86; letter-spacing: -0.05em; white-space: nowrap; color: #000; }
+.pnt-hon-n span { margin: 0 0.05em; font-size: 0.5em; vertical-align: 0.22em; letter-spacing: 0; color: var(--pnt-rosa-precio); }
+.pnt-hon-tx { display: flex; flex-direction: column; align-items: center; }
+.pnt-hon-t { margin-top: 8px; font-size: clamp(14px, 1.05vw, 17px); font-weight: 800; letter-spacing: 0.03em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; color: #000; }
+.pnt-hon-s { margin-top: 5px; font-size: clamp(13.5px, 1vw, 16px); font-style: italic; font-weight: 500; line-height: 1.25; color: var(--pnt-rosa-precio); }
+.pnt-hon-linea {
+    position: relative; align-self: stretch; height: 1px; margin: 17px 0 15px;
+    background: linear-gradient(90deg, rgba(244, 172, 196, 0), var(--pnt-rosa) 20%, var(--pnt-rosa) 80%, rgba(244, 172, 196, 0));
+}
+.pnt-hon-linea::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; translate: -50% -50%;
+    background: var(--pnt-dorado); -webkit-mask: var(--pnt-destello) center / contain no-repeat; mask: var(--pnt-destello) center / contain no-repeat;
+}
+.pnt-hon-dos { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; }
+.pnt-hon-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; }
+.pnt-hon-b + .pnt-hon-b { border-left: 1px solid rgba(244, 172, 196, 0.85); }
+.pnt-hon-b b { font-size: clamp(17px, 1.35vw, 22px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: #000; }
+.pnt-hon-b small { font-size: clamp(10px, 0.74vw, 11.5px); font-weight: 700; letter-spacing: 0.04em; line-height: 1.3; text-transform: uppercase; color: var(--pnt-gris); }
+.pnt-hon .pnt-hero-cartel-btncaja { align-self: stretch; margin-top: clamp(16px, 1.4vw, 22px); }
+html .pnt-hon .pnt-hero-cartel-btn { white-space: nowrap; padding: 0 14px; }
+@media (max-width: 767px) {
+    /* a todo el ancho, en el mismo lugar que el cartel anterior (paginas.css 24 c); "3x2" al lado de "en todos los productos" */
+    html body .pnt-hero-v .pnt-hero-cartel.pnt-hon { width: auto; padding: 24px 14px 12px; border-radius: 20px; background: none; }
+    .pnt-hon::before { background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.88)); }
+    html.pnt-hero-foto body .pnt-hero-v .pnt-hero-cartel.pnt-hon { top: var(--cartel-arriba) !important; bottom: auto !important; }
+    .pnt-hon-mono { width: 72px; }
+    .pnt-hon-k { padding: 0 19px 0 calc(19px + 0.32em); background-size: 12px 12px, 12px 12px; font-size: 9.5px; }
+    .pnt-hon-g { flex-direction: row; justify-content: center; gap: 12px; margin-top: 4px; }
+    .pnt-hon-n { margin-top: 0; font-size: clamp(52px, 17vw, 68px); }
+    .pnt-hon-tx { align-items: flex-start; text-align: left; }
+    .pnt-hon-t { margin-top: 0; font-size: 12.5px; }
+    .pnt-hon-s { margin-top: 3px; font-size: 12.5px; }
+    .pnt-hon-linea { margin: 10px 0 9px; }
+    .pnt-hon-linea::after { width: 12px; height: 12px; }
+    .pnt-hon-b { gap: 3px; }
+    .pnt-hon-b b { font-size: 16px; }
+    .pnt-hon-b small { font-size: 9.5px; }
+    .pnt-hon .pnt-hero-cartel-btncaja { margin-top: 11px; }
+}
+@media (max-width: 374px) {
+    .pnt-hon-g { gap: 9px; }
+    .pnt-hon-n { font-size: 48px; }
+    .pnt-hon-t, .pnt-hon-s { font-size: 11px; }
+    .pnt-hon-b b { font-size: 14.5px; }
+    .pnt-hon-b small { font-size: 9px; }
+}
+
+/* ── 3. Nieve y adornos del hero (navidad.js) ─────────────────────────────────────────────────────────────────────────────── */
+/* La nieve son DOS capas con un dibujo de copos que se repite (cerca: más grandes y rápidos; lejos: chiquitos y lentos). Cada capa cae
+   exactamente lo que mide su dibujo (600 y 440 px, con los copos al azar: con baldosas chicas se notaba la grilla) y vuelve a empezar sin que se note. Así la mueve la placa de video: con un elemento por copo
+   (como estaba primero) el navegador recalculaba estilos todo el tiempo (+1 s de trabajo cada 5 s con la página quieta). */
+.pnt-nieve { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.pnt-nieve:not(.pnt-sor-copos)::before,
+.pnt-nieve:not(.pnt-sor-copos)::after { content: ""; position: absolute; left: 0; right: 0; background-repeat: repeat; will-change: transform; }
+.pnt-nieve:not(.pnt-sor-copos)::before {
+    top: -600px; height: calc(100% + 600px); background-size: 600px 600px;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27440%27%20height%3D%27440%27%20viewBox%3D%270%200%20440%20440%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27c%27%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23fff%27%2F%3E%3Cstop%20offset%3D%27.75%27%20stop-color%3D%27%23EE779F%27%20stop-opacity%3D%27.35%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23F4ACC4%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cg%20fill%3D%27url(%23c)%27%3E%3Ccircle%20cx%3D%27431%27%20cy%3D%27129%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%27156.2%27%20cy%3D%27342.2%27%20r%3D%271.8%27%2F%3E%3Ccircle%20cx%3D%27257.3%27%20cy%3D%27391.9%27%20r%3D%272.7%27%2F%3E%3Ccircle%20cx%3D%27359.7%27%20cy%3D%2790.4%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%27158.4%27%20cy%3D%27259%27%20r%3D%272.8%27%2F%3E%3Ccircle%20cx%3D%27229.6%27%20cy%3D%2747.9%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27357.3%27%20cy%3D%27162.8%27%20r%3D%272.1%27%2F%3E%3Ccircle%20cx%3D%27428.6%27%20cy%3D%2758.1%27%20r%3D%272.6%27%2F%3E%3Ccircle%20cx%3D%27257.9%27%20cy%3D%27107.7%27%20r%3D%272.1%27%2F%3E%3Ccircle%20cx%3D%27217.3%27%20cy%3D%27273.2%27%20r%3D%271.7%27%2F%3E%3Ccircle%20cx%3D%2764.4%27%20cy%3D%27261%27%20r%3D%272%27%2F%3E%3Ccircle%20cx%3D%27284.5%27%20cy%3D%27192.1%27%20r%3D%272.5%27%2F%3E%3Ccircle%20cx%3D%27376.9%27%20cy%3D%27346.9%27%20r%3D%271.9%27%2F%3E%3Ccircle%20cx%3D%27403%27%20cy%3D%27214.6%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2732.3%27%20cy%3D%27318.1%27%20r%3D%271.8%27%2F%3E%3Ccircle%20cx%3D%2781.1%27%20cy%3D%27187.5%27%20r%3D%272.7%27%2F%3E%3Ccircle%20cx%3D%2762%27%20cy%3D%279.7%27%20r%3D%272.1%27%2F%3E%3Ccircle%20cx%3D%2730.8%27%20cy%3D%27388.8%27%20r%3D%272.3%27%2F%3E%3Ccircle%20cx%3D%27115.8%27%20cy%3D%2774.1%27%20r%3D%272.1%27%2F%3E%3Ccircle%20cx%3D%27431%27%20cy%3D%27282.1%27%20r%3D%272%27%2F%3E%3Ccircle%20cx%3D%27107.5%27%20cy%3D%27379.8%27%20r%3D%272.6%27%2F%3E%3Ccircle%20cx%3D%27164.4%27%20cy%3D%2726.4%27%20r%3D%272.2%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    animation: pnt-nieva-600 9.8s linear infinite;
+}
+.pnt-nieve:not(.pnt-sor-copos)::after {
+    top: -440px; height: calc(100% + 440px); background-size: 440px 440px; opacity: 0.85;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cdefs%3E%3CradialGradient id='c'%3E%3Cstop offset='.45' stop-color='%23fff'/%3E%3Cstop offset='.75' stop-color='%23EE779F' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23F4ACC4' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url(%23c)'%3E%3Ccircle cx='14' cy='16' r='2.6'/%3E%3Ccircle cx='96' cy='34' r='2'/%3E%3Ccircle cx='160' cy='70' r='2.8'/%3E%3Ccircle cx='52' cy='88' r='2.2'/%3E%3Ccircle cx='128' cy='126' r='2.5'/%3E%3Ccircle cx='24' cy='150' r='1.9'/%3E%3Ccircle cx='86' cy='168' r='2.3'/%3E%3Ccircle cx='166' cy='164' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+    animation: pnt-nieva-440 12.6s linear infinite;
+}
+@keyframes pnt-nieva-600 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 600px, 0); } }
+@keyframes pnt-nieva-440 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 440px, 0); } }
+.pnt-nieve-pausa::before, .pnt-nieve-pausa::after { animation-play-state: paused !important; }
+/* copos sueltos: solo la nevada corta de las sorpresas (dura unos segundos) */
+.pnt-nieve i {
+    position: absolute; top: -16px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+    /* blanca con el borde rosa: se ve sobre la foto y sobre el fondo claro */
+    background: radial-gradient(circle, #fff 0 40%, rgba(255, 255, 255, 0.92) 48%, rgba(238, 119, 159, 0.55) 60%, rgba(244, 172, 196, 0) 74%);
+    opacity: var(--o, 0.85);
+    animation: pnt-cae var(--d) linear var(--r) infinite, pnt-vaiven var(--v) ease-in-out var(--r) infinite alternate;
+    will-change: transform;
+}
+.pnt-nieve i.f {      /* algunos con forma de copo */
+    border-radius: 0; background: var(--c, #fff); filter: drop-shadow(0 0 1px rgba(238, 119, 159, 0.9)) drop-shadow(0 0 3px rgba(238, 119, 159, 0.45));
+    -webkit-mask: var(--pnt-copo) center / contain no-repeat; mask: var(--pnt-copo) center / contain no-repeat;
+}
+.pnt-nieve-pausa i { animation-play-state: paused !important; }
+/* cae lo que mide su caja (--caida, lo pone navidad.js) */
+@keyframes pnt-cae { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(var(--dx), var(--caida, 118vh), 0) rotate(240deg); } }
+@keyframes pnt-vaiven { from { translate: -10px 0; } to { translate: 10px 0; } }
+/* bolas colgando de hilos dorados, arriba a la derecha (sobre la foto); se hamacan */
+.pnt-bolas { position: absolute; top: 0; left: 0; right: 0; height: 0; z-index: 1; pointer-events: none; }
+.pnt-bola {      /* una sola pieza: el hilo y la bola son dos fondos */
+    position: absolute; top: 0; left: var(--x); width: var(--t); height: calc(var(--l) + var(--t) * 1.15); margin-left: calc(var(--t) / -2);
+    background: var(--img) 50% 100% / var(--t) calc(var(--t) * 1.15) no-repeat,
+        linear-gradient(rgba(238, 192, 73, 0.15), var(--pnt-dorado) 40%) 50% 0 / 1px calc(var(--l) + 4px) no-repeat;
+    /* se hamacan unas veces al llegar y quedan quietas (cada animación que no para cuesta en cada cuadro) */
+    transform-origin: 50% 0; animation: pnt-hamaca var(--h, 4.6s) ease-in-out var(--dl) 6 alternate both;
+}
+.pnt-bola-r { --img: var(--pnt-bola-rosa); }
+.pnt-bola-d { --img: var(--pnt-bola-oro); }
+.pnt-bola-b { --img: var(--pnt-bola-blanca); }
+.pnt-bola-e { --img: var(--pnt-bola-estrella); }
+@keyframes pnt-hamaca { from { rotate: -5deg; } to { rotate: 5deg; } }
+
+/* ── 4. Franja rosa de arriba: un copo blanco antes de cada texto ──────────────────────────────────────────────────────────── */
+.pnt-barra-pista > span { background: var(--pnt-copo-blanco) 96px 50% / 11px 11px no-repeat; }      /* el texto empieza a 120 px (marca.css) */
+@media (max-width: 767px) { .pnt-barra-pista > span { background-position: 46px 50%; } }      /* en celular, a 70 px */
+
+/* ── 5. Dibujos navideños en los títulos ──────────────────────────────────────────────────────────────────────────────────────
+   (2026-12-01, pedido: "utilizá estos [arbolito, dulces, gorro]… en lugar de estos" — los copos dorados que había antes de los títulos.)
+   Uno por sección, que se hamaca apenas. Las luces que colgaban debajo de la barra se sacaron (pedido: "quitá estas luces"). */
+.pnt-mv-titulo::before,
+.pnt-s-titulo::before,
+.pnt-res-titulo::before,
+.pnt-co-titulo::before,
+.pnt-rh-titulo::before,
+.pnt-rh-titulo::after,
+.products-section-title::before,
+body.template-category .page-header .h1::before,
+body.template-search .page-header .h1::before {
+    content: ""; display: inline-block; flex: none; width: 0.86em; height: 1em; margin: 0 0.3em 0.04em 0; vertical-align: -0.16em;
+    background: var(--pnt-ic-arbol) center / contain no-repeat;
+    /* QUIETOS a propósito: hamacándose (eran 9 en el inicio) hacían recalcular estilos en cada cuadro (medido: ~18 ms por cuadro
+       con la página quieta, contra ~4 ms sin ellos) */
+}
+[data-store="home-products-sale"] .pnt-mv-titulo::before, .pnt-co-titulo::before, .pnt-rh-titulo::after { width: 0.54em; background-image: var(--pnt-ic-baston); }
+.pnt-di-cab .pnt-s-titulo::before, .pnt-res-titulo::before { width: 1.16em; height: 0.9em; vertical-align: -0.08em; background-image: var(--pnt-ic-gorro); }
+.pnt-a3-cab .pnt-s-titulo::before, .pnt-rh-titulo::before { width: 0.62em; background-image: var(--pnt-ic-chupetin); }
+.pnt-cu-cab .pnt-s-titulo::before { width: 1.3em; height: 0.68em; vertical-align: 0; background-image: var(--pnt-ic-caramelo); }
+.pnt-co-titulo::before { width: 0.36em; height: 0.66em; }      /* "Visitanos" va mucho más grande */
+.pnt-rh-titulo::after { margin: 0 0 0.04em 0.3em; }
+
+/* ── 7. Tarjeta roja de "No los dejes escapar": la promoción (marca.js, mvPortada) ──────────────────────────────────────────── */
+.pnt-mv-portada-sub { display: block; margin-top: 0.35em; font-size: 0.3em; font-weight: 700; letter-spacing: 0.02em; line-height: 1.15; }
+@media (max-width: 767px) { .pnt-mv-portada-sub { font-size: 0.36em; } }
+
+/* ── 8. Nieve en el pie (rosa y dorada: el fondo es blanco) ─────────────────────────────────────────────────────────────────── */
+.pnt-nieve-pie { z-index: 0; }
+.pnt-nieve.pnt-nieve-pie::before {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27600%27%20viewBox%3D%270%200%20600%20600%27%3E%3Ccircle%20cx%3D%27114.4%27%20cy%3D%27233.3%27%20r%3D%273.7%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%2730.5%27%20cy%3D%27381.7%27%20r%3D%273.8%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27419.7%27%20cy%3D%27107.5%27%20r%3D%272.9%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27130.9%27%20cy%3D%2743.8%27%20r%3D%273.5%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27245.5%27%20cy%3D%27510.3%27%20r%3D%272.5%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27303%27%20cy%3D%27355.4%27%20r%3D%273.2%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27560.7%27%20cy%3D%27324.6%27%20r%3D%273.1%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%2725.3%27%20cy%3D%2767.7%27%20r%3D%272.3%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27404.7%27%20cy%3D%27262.3%27%20r%3D%274%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27422.8%27%20cy%3D%27477.6%27%20r%3D%273%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27535.2%27%20cy%3D%27103.7%27%20r%3D%272.7%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%2758.1%27%20cy%3D%27572.6%27%20r%3D%273.7%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27262.6%27%20cy%3D%27218.8%27%20r%3D%273.1%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27330.7%27%20cy%3D%27579.2%27%20r%3D%274.1%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Cpath%20transform%3D%27translate(259.9%2070.4)%20scale(0.8)%27%20d%3D%27M0-8v16M-6.9-4l13.8%208M-6.9%204l13.8-8%27%20fill%3D%27none%27%20stroke%3D%27%23F4ACC4%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20transform%3D%27translate(478.5%20577.8)%20scale(0.9)%27%20d%3D%27M0-8v16M-6.9-4l13.8%208M-6.9%204l13.8-8%27%20fill%3D%27none%27%20stroke%3D%27%23EEC049%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E");
+    animation-duration: 15s;
+}
+.pnt-nieve.pnt-nieve-pie::after {
+    opacity: 0.7;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27440%27%20height%3D%27440%27%20viewBox%3D%270%200%20440%20440%27%3E%3Ccircle%20cx%3D%27338.7%27%20cy%3D%2768.1%27%20r%3D%272.1%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27264.9%27%20cy%3D%27133.2%27%20r%3D%272%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%2779.7%27%20cy%3D%27233.5%27%20r%3D%272.1%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27220.5%27%20cy%3D%2747.8%27%20r%3D%271.4%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27377.5%27%20cy%3D%27247.8%27%20r%3D%272%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27354.7%27%20cy%3D%27329.5%27%20r%3D%272.2%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27378.2%27%20cy%3D%27142.1%27%20r%3D%271.8%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27129.8%27%20cy%3D%27346.5%27%20r%3D%272.1%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%2750.3%27%20cy%3D%27421.6%27%20r%3D%272.2%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27279.2%27%20cy%3D%2719.9%27%20r%3D%271.5%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%2781%27%20cy%3D%2773.2%27%20r%3D%271.5%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27146.8%27%20cy%3D%27134.2%27%20r%3D%271.6%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27190%27%20cy%3D%27245.7%27%20r%3D%271.7%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27215.3%27%20cy%3D%27356.5%27%20r%3D%272.2%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%278.6%27%20cy%3D%27283.9%27%20r%3D%271.7%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%27423.4%27%20cy%3D%2790.3%27%20r%3D%271.9%27%20fill%3D%27%23EEC049%27%2F%3E%3Ccircle%20cx%3D%27138.1%27%20cy%3D%2711.7%27%20r%3D%271.9%27%20fill%3D%27%23F4ACC4%27%2F%3E%3Ccircle%20cx%3D%2716.4%27%20cy%3D%2789.4%27%20r%3D%271.7%27%20fill%3D%27%23F4ACC4%27%2F%3E%3C%2Fsvg%3E");
+    animation-duration: 21s;
+}
+
+/* ── 9. Sorpresas que aparecen cada tanto (navidad.js): gorrito, dibujos flotando, bastón de caramelo, regalo, caramelo, estrella fugaz
+   y nevada. Nunca tapan un clic (pointer-events: none) y duran unos segundos. Para probar una: ?pntsorpresa=gorro (flotan, baston,
+   regalo, caramelo, estrella, copos, asoma) o window.PNT_NAVIDAD.sorpresa('gorro'). */
+.pnt-sorpresa { position: fixed; z-index: 1039; pointer-events: none; }
+.pnt-sorpresa svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Gorrito de Papá Noel (rojo, como la referencia del usuario) sobre la P del logo */
+html .js-head-main .logo-img-container a { position: relative; }
+.pnt-sor-gorro {
+    position: absolute; left: -16%; top: -58%; z-index: 3; height: 90%; aspect-ratio: 80 / 62; pointer-events: none;
+    background: var(--pnt-ic-gorro) center / contain no-repeat;
+    transform-origin: 60% 88%;
+    animation: pnt-gorro-cae 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) both, pnt-gorro-mueve 0.9s ease-in-out 2.4s 4 alternate both;
+}
+.pnt-sor-gorro.pnt-se-va { animation: pnt-gorro-sale 0.75s ease-in both; }
+@keyframes pnt-gorro-cae { from { opacity: 0; transform: translateY(-70px) rotate(-75deg); } 55% { opacity: 1; } to { opacity: 1; transform: translateY(0) rotate(-16deg); } }
+@keyframes pnt-gorro-mueve { from { transform: rotate(-16deg); } to { transform: rotate(-7deg); } }
+@keyframes pnt-gorro-sale { from { opacity: 1; transform: rotate(-16deg); } to { opacity: 0; transform: translateY(-60px) rotate(28deg); } }
+/* Bastón de caramelo que se asoma por la izquierda y saluda */
+.pnt-sor-baston { left: 0; top: 46vh; width: 56px; height: 110px; transform-origin: 0 100%; background: var(--pnt-ic-baston) center / contain no-repeat; animation: pnt-baston 4.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes pnt-baston {
+    0% { transform: translateX(-120%) rotate(-28deg); }
+    16% { transform: translateX(10px) rotate(16deg); }
+    26% { transform: translateX(4px) rotate(4deg); }
+    40% { transform: translateX(4px) rotate(14deg); }
+    54% { transform: translateX(4px) rotate(4deg); }
+    68% { transform: translateX(4px) rotate(12deg); }
+    82% { transform: translateX(4px) rotate(6deg); }
+    100% { transform: translateX(-130%) rotate(-30deg); }
+}
+/* Regalo que sube desde abajo, se abre y suelta destellos */
+.pnt-sor-regalo { left: 50%; bottom: 0; width: 78px; height: 100px; margin-left: -39px; animation: pnt-regalo 4.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pnt-sor-regalo-caja { position: absolute; left: 0; bottom: 0; width: 78px !important; height: 63px !important; }
+.pnt-sor-regalo-tapa { position: absolute; left: -4px; bottom: 50px; width: 86px !important; height: 40px !important; transform-origin: 20% 90%; animation: pnt-regalo-tapa 4.4s ease both; }
+.pnt-sor-regalo-chispas { position: absolute; left: 50%; bottom: 66px; width: 0; height: 0; }
+.pnt-sor-regalo-chispas i {
+    position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; background: var(--c);
+    -webkit-mask: var(--pnt-destello) center / contain no-repeat; mask: var(--pnt-destello) center / contain no-repeat;
+    animation: pnt-chispa 1.5s ease-out 1.45s both;
+}
+@keyframes pnt-regalo { 0% { transform: translateY(115%); } 14% { transform: translateY(-16px); } 22% { transform: translateY(0); } 80% { transform: translateY(0); } 100% { transform: translateY(120%); } }
+@keyframes pnt-regalo-tapa { 0%, 30% { transform: none; } 38% { transform: translate(-8px, -52px) rotate(-26deg); } 82% { transform: translate(-8px, -52px) rotate(-26deg); } 100% { transform: translate(-8px, -40px) rotate(-20deg); } }
+@keyframes pnt-chispa { from { opacity: 0; transform: translate(0, 0) scale(0.3); } 18% { opacity: 1; } to { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(90deg); } }
+/* Caramelo que pasa rodando por abajo */
+.pnt-sor-caramelo { left: 0; bottom: 20px; width: 68px; height: 35px; background: var(--pnt-ic-caramelo) center / contain no-repeat; animation: pnt-caramelo 4.2s linear both; }
+@keyframes pnt-caramelo { from { transform: translateX(-90px) rotate(0deg); } to { transform: translateX(calc(100vw + 90px)) rotate(1080deg); } }
+@media (max-width: 767px) { .pnt-sor-caramelo { bottom: 104px; width: 56px; height: 29px; } }
+/* Un dibujo GRANDE que se asoma por un costado, se mueve y se va (pedido 2026-12-01: "de vez en cuando… apareciera uno de estos en un
+   costado de la pantalla grande, moviéndose, y se fuera"). navidad.js elige el dibujo, el costado y la altura. */
+.pnt-sor-asoma {
+    top: var(--y); width: var(--w); height: var(--w); background: center / contain no-repeat;
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.16)); will-change: transform;
+}
+.pnt-sor-asoma.izq { left: 0; transform-origin: 0 100%; animation: pnt-asoma-izq 5.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pnt-sor-asoma.der { right: 0; transform-origin: 100% 100%; animation: pnt-asoma-der 5.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pnt-sor-asoma.a-arbol { background-image: var(--pnt-ic-arbol); }
+.pnt-sor-asoma.a-dulces { background-image: var(--pnt-ic-dulces); }
+.pnt-sor-asoma.a-chupetin { background-image: var(--pnt-ic-chupetin); }
+.pnt-sor-asoma.a-gorro { background-image: var(--pnt-ic-gorro); }
+.pnt-sor-asoma.a-baston { background-image: var(--pnt-ic-baston); }
+.pnt-sor-asoma.a-caramelo { background-image: var(--pnt-ic-caramelo); }
+@keyframes pnt-asoma-izq {
+    0% { transform: translateX(-104%) rotate(-26deg); }
+    15% { transform: translateX(-20%) rotate(11deg); }
+    25% { transform: translateX(-27%) rotate(1deg); }
+    38% { transform: translateX(-21%) rotate(9deg); }
+    51% { transform: translateX(-27%) rotate(0deg); }
+    64% { transform: translateX(-22%) rotate(8deg); }
+    78% { transform: translateX(-25%) rotate(3deg); }
+    100% { transform: translateX(-112%) rotate(-28deg); }
+}
+@keyframes pnt-asoma-der {
+    0% { transform: translateX(104%) rotate(26deg); }
+    15% { transform: translateX(20%) rotate(-11deg); }
+    25% { transform: translateX(27%) rotate(-1deg); }
+    38% { transform: translateX(21%) rotate(-9deg); }
+    51% { transform: translateX(27%) rotate(0deg); }
+    64% { transform: translateX(22%) rotate(-8deg); }
+    78% { transform: translateX(25%) rotate(-3deg); }
+    100% { transform: translateX(112%) rotate(28deg); }
+}
+/* Dibujos que suben flotando por la pantalla (pedido: "utilizá estos… tipo flotando por la web"): arbolito, chupetín, gorro, bastón y caramelo */
+.pnt-sor-flotan { position: fixed; inset: 0; z-index: 1039; overflow: hidden; }
+.pnt-sor-flotan i {
+    position: absolute; left: var(--x); bottom: -130px; width: var(--t); height: var(--t); background: center / contain no-repeat;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.12)); will-change: transform;
+    animation: pnt-flota var(--d) cubic-bezier(0.3, 0.1, 0.45, 1) var(--r) both, pnt-flota-vaiven var(--v) ease-in-out var(--r) infinite alternate;
+}
+.pnt-sor-flotan .f-arbol { background-image: var(--pnt-ic-arbol); }
+.pnt-sor-flotan .f-chupetin { background-image: var(--pnt-ic-chupetin); }
+.pnt-sor-flotan .f-gorro { background-image: var(--pnt-ic-gorro); }
+.pnt-sor-flotan .f-baston { background-image: var(--pnt-ic-baston); }
+.pnt-sor-flotan .f-caramelo { background-image: var(--pnt-ic-caramelo); }
+@keyframes pnt-flota {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-12deg); }
+    12% { opacity: 1; }
+    86% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(0, calc(-100vh - 160px), 0) rotate(14deg); }
+}
+@keyframes pnt-flota-vaiven { from { translate: -22px 0; } to { translate: 22px 0; } }
+/* Estrella fugaz dorada que cruza arriba */
+.pnt-sor-estrella { right: -40px; top: 18vh; width: 240px; height: 26px; rotate: -8deg; animation: pnt-fugaz 2s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+.pnt-sor-estrella::before {
+    content: ""; position: absolute; left: 13px; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px;
+    background: linear-gradient(90deg, rgba(238, 192, 73, 0.95), rgba(238, 192, 73, 0.35) 45%, rgba(244, 172, 196, 0));
+}
+.pnt-sor-estrella-punta { position: absolute; left: 0; top: 0; width: 26px !important; height: 26px !important; color: var(--pnt-dorado); filter: drop-shadow(0 0 6px rgba(238, 192, 73, 0.9)); }
+@keyframes pnt-fugaz { from { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 78% { opacity: 1; } to { opacity: 0; transform: translate(-115vw, 24vh); } }
+/* Nevada corta por toda la pantalla */
+.pnt-sor-copos { position: fixed; inset: 0; z-index: 1039; }
+.pnt-sor-copos i { animation: pnt-cae var(--d) linear var(--r) 1 both, pnt-vaiven var(--v) ease-in-out var(--r) infinite alternate; }

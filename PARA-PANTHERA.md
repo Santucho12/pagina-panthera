@@ -8,15 +8,16 @@ Al lado de cada uno está el número de la lista de pendientes (PENDIENTES.md). 
 **113 · Envío gratis: es desde $150.000** (lo que dicen la franja y la ficha). Corregir el texto del medio de envío, que dice
 "Envíos sin cargo solo en Bahía Blanca compras mayores a $90.000".
 
-**114 · La dirección es Av. Alberto Pedro Cabrera 2153** (como Contacto, "Conocenos" y el pie). Corregir el punto de retiro, que dice
+**114 · La dirección es Sarmiento 2153** (decisión del 17/11/2026; Monte Hermoso ya no va). Corregir en el panel la dirección de contacto, que dice
+"Av. Alberto Pedro Cabrera 2153, Bahía Blanca - Dorrego 286, Monte Hermoso" (la web ya muestra solo Sarmiento 2153). El punto de retiro ya dice Sarmiento; revisar que diga
 "Bahía Blanca Plaza Shopping - Sarmiento 2153, Palos Verdes".
 
 ## Textos para cargar en el panel
 
 **110 · Texto de Google y de los links compartidos** (Configuración → SEO / Información de la tienda):
 - Título: **Panthera Universe · Charms, pulseras y aros en Bahía Blanca**
-- Descripción (hasta 160 caracteres): **Charms, pulseras, aros, collares y anillos, con la colección Disney. Envíos a todo el país y locales en
-  Bahía Blanca y Monte Hermoso. 3 y 6 cuotas sin interés.**
+- Descripción (hasta 160 caracteres): **Charms, pulseras, aros, collares y anillos, con la colección Disney. Envíos a todo el país y local en
+  el Bahía Blanca Plaza Shopping. 3 y 6 cuotas sin interés.**
 
   Hoy dice "Comprá productos de PANTHERA por internet. Tenemos aros pulseras… dijes trepadores tobilleras alhajeros collares secret…",
   con categorías que ya no están.
@@ -25,7 +26,7 @@ Al lado de cada uno está el número de la lista de pendientes (PENDIENTES.md). 
 - "Envios a todo el pais" → **Envíos a todo el país**
 - "Envíos solo en Bahía Blanca": está bien.
 - Punto de retiro: "Panthera Universe - Bahia Blanca Plaza Shopping - …, Palos verdes, Bahia Blanca, Buenos Aires" →
-  **Panthera Universe - Bahía Blanca Plaza Shopping - …, Palos Verdes, Bahía Blanca, Buenos Aires** (con la dirección Av. Alberto Pedro Cabrera 2153).
+  **Panthera Universe - Bahía Blanca Plaza Shopping - …, Palos Verdes, Bahía Blanca, Buenos Aires** (con la dirección Sarmiento 2153).
 
 ## Archivos para subir en el panel
 

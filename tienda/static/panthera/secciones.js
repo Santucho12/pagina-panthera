@@ -50,6 +50,16 @@
         v.muted = true;
         function cargar() { if (!v.getAttribute('src') && v.getAttribute('data-src')) { v.src = v.getAttribute('data-src'); } }
         function play() { cargar(); var p = v.play(); if (p && p.catch) { p.catch(function () {}); } }
+        // (2026-11-17, pedido: "quitá medio segundo del final", después "medio segundo más") sin tocar el archivo: el video
+        // vuelve al principio 1,5 s antes de terminar. Se mira en cada cuadro (timeupdate solo avisa ~4 veces por segundo).
+        var CORTE = 1.5, mirando = false;   // (2026-11-17) "recortá medio segundo más" (dos veces): 0,5 → 1 → 1,5 s
+        function vigila() {
+            if (v.paused) { mirando = false; return; }
+            mirando = true;
+            if (v.duration && v.currentTime >= v.duration - CORTE) { v.currentTime = 0; }
+            if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(vigila); } else { requestAnimationFrame(vigila); }
+        }
+        v.addEventListener('playing', function () { if (!mirando) { vigila(); } });
         if (!('IntersectionObserver' in window)) { play(); return; }
         new IntersectionObserver(function (entradas) {
             entradas.forEach(function (e) { if (e.isIntersecting) { cargar(); } });
@@ -134,10 +144,17 @@
             var c = document.documentElement.classList;
             return c.contains('pnt-intro-on') || c.contains('pnt-intro-lock') || c.contains('pnt-intro-run');
         }
+        // (2026-11-18, "el video del hero tarda demasiado, sobre todo en mobile") en el inicio, el 3D no se adelanta hasta que el video del hero
+        // arrancó (marca.js pone pnt-hero-andando): bajar three.js y armar las escenas en un celular ocupaba el procesador y el video tardaba
+        // segundos en arrancar. Seguro: 12 s. Si se baja hasta un armador antes, se arma igual (eso no pasa por acá).
+        function esperaHero() {
+            var c = document.documentElement.classList;
+            return c.contains('pnt-hero-video') && !c.contains('pnt-hero-andando') && performance.now() < 12000;
+        }
         function miraTemprano() {
             if (yaTemprano) { return; }
             var cargada = document.readyState === 'complete' || performance.now() > 6000;
-            if (!cargada || conIntro() || document.hidden) { setTimeout(miraTemprano, 200); return; }
+            if (!cargada || conIntro() || document.hidden || esperaHero()) { setTimeout(miraTemprano, 200); return; }
             yaTemprano = true;
             setTimeout(function () { tempranos.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }, 300);
         }

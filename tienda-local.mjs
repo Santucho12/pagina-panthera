@@ -225,10 +225,12 @@ const ORDEN_TEMPRANO = `<script>if(!/[?&]sort_by=/.test(location.search)&&!(wind
 function agregarMarca(html, enPanel, vista) {   // enPanel: el marco del carrito lateral (?pnt-panel=1) no abre la conexión de recarga ni lleva el cartel
     const css = (fs.existsSync(path.join(ESTATICOS, 'panthera', 'marca.css')) ? FUENTES + '<link rel="stylesheet" href="/__tema/panthera/marca.css">' : '')
         + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'secciones.css')) ? '<link rel="stylesheet" href="/__tema/panthera/secciones.css">' : '')
-        + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'paginas.css')) ? '<link rel="stylesheet" href="/__tema/panthera/paginas.css">' : '');   // arreglos de páginas internas (2026-11-12)   // secciones nuevas del inicio (2026-11-10)
+        + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'paginas.css')) ? '<link rel="stylesheet" href="/__tema/panthera/paginas.css">' : '')   // arreglos de páginas internas (2026-11-12)   // secciones nuevas del inicio (2026-11-10)
+        + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'navidad.css')) ? '<link rel="stylesheet" href="/__tema/panthera/navidad.css">' : '');   // Navidad (2026-12-01): igual que en layout.tpl
     const js = (fs.existsSync(path.join(ESTATICOS, 'panthera', 'lenis.min.js')) ? '<script src="/__tema/panthera/lenis.min.js" defer></script><script src="/__tema/panthera/scroll.js" defer></script>' : '') + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'marca.js')) ? '<script src="/__tema/panthera/marca.js" defer></script>' : '')
         + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'secciones.js')) ? '<script src="/__tema/panthera/secciones.js" defer></script>' : '')
         + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'paginas.js')) ? '<script src="/__tema/panthera/paginas.js" defer></script>' : '')
+        + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'navidad.js')) ? '<script src="/__tema/panthera/navidad.js" defer></script>' : '')   // Navidad (2026-12-01)
         + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'armar3d.js')) ? '<script src="/__tema/panthera/armar3d.js" defer></script>' : '')    // armador 3D (solo actúa si está la sección)
         + (fs.existsSync(path.join(ESTATICOS, 'panthera', 'oreja3d.js')) ? '<script src="/__tema/panthera/oreja3d.js" defer></script>' : '');   // Armá tu oreja (2026-11-11; ídem)
     const cabeza = html.indexOf('</head>');
@@ -247,6 +249,9 @@ Twig.extendFilter('static_url', (v) => '/__tema/' + String(v).split('/').map(enc
 // Orden: las cuatro secciones nuevas (2026-11-10) van antes de redes y las dos antes del footer, así quedan en este orden:
 // Armá tu pulsera, Colecciones Disney, Cómo cuidar tu plata, Nuestros locales, Seguinos en redes, footer
 const SNIPPLETS = [
+    // (2026-11-26) Cartel del hero (campaña "50 % OFF"): en la tienda lo incluye snipplets/home/home-section-switch.tpl al principio de la sección
+    // del slider (y su script temprano lo mete en la caja del video). Acá va en el mismo lugar y reemplaza al publicado (mismo id).
+    { plantilla: 'snipplets/panthera/hero-oferta.tpl', soloHome: true, despuesDe: /<section class="section-slider-home"[^>]*>/, id: 'pnt-hero-oferta' },
     // Intro cinematográfica (intro.tpl) QUITADA por pedido del usuario (2026-11-12): para volver a ponerla, descomentar esta línea y la de layout.tpl
     // { plantilla: 'snipplets/panthera/intro.tpl', soloHome: true, despuesDe: /<body[^>]*>/ },
     { plantilla: 'snipplets/panthera/disney.tpl', soloHome: true, antesDe: '<footer class="js-footer' },
@@ -284,10 +289,25 @@ function quitaSeccion(html, id) {
     return null;
 }
 
+// (2026-11-26) Como quitaSeccion, pero para cualquier etiqueta (el cartel del hero es un <div>): saca el elemento publicado con ese id
+function quitaElemento(html, id) {
+    const m = new RegExp(`<([a-z][a-z0-9]*)\\b[^>]*\\bid="${id}"`).exec(html);
+    if (!m) { return null; }
+    const re = new RegExp(`<\\/?${m[1]}\\b`, 'g');
+    re.lastIndex = m.index + 1;
+    let nivel = 1, t;
+    while ((t = re.exec(html))) {
+        nivel += t[0][1] === '/' ? -1 : 1;
+        if (nivel === 0) { return html.slice(0, m.index) + html.slice(html.indexOf('>', t.index) + 1); }
+    }
+    return null;
+}
+
 function agregarSnipplets(html, esHome, esProducto) {
     for (const s of SNIPPLETS) {
         if (s.soloHome && !esHome) { continue; }
         if (s.soloProducto && !esProducto) { continue; }
+        if (s.id) { html = quitaElemento(html, s.id) || html; }   // el publicado sale: va el local, en el mismo lugar
         let lugar = -1;
         if (s.antesDe) { lugar = html.indexOf(s.antesDe); }
         if (s.despuesDe) { const m = s.despuesDe.exec(html); lugar = m ? m.index + m[0].length : -1; }

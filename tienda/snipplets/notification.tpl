@@ -5,7 +5,9 @@
         <div class="container-fluid p-0">
             <div class="row justify-content-center align-items-center">
                 <div class="col col-md-auto pr-0">
-                    {{ 'Al navegar por este sitio <strong>aceptás el uso de cookies</strong> para agilizar tu experiencia de compra.' | translate }}
+                    {# Panthera (2026-11-26, campaña "50 % OFF"): texto corto para que el aviso entre en una fila en el celular (paginas.css 24 d).
+                       Antes: 'Al navegar por este sitio <strong>aceptás el uso de cookies</strong> para agilizar tu experiencia de compra.' | translate #}
+                    Al navegar aceptás el uso de <strong>cookies</strong>.
                 </div>
                 <div class="col-auto">
                     <a href="#" class="js-notification-close js-acknowledge-cookies btn btn-secondary btn-small" data-amplitude-event-name="cookie_banner_acknowledge_click">{{ "Entendido" | translate }}</a>

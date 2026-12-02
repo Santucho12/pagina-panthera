@@ -35,7 +35,9 @@
 				{% if with_icons %}
 					{% include "snipplets/svg/map-marker-alt.tpl" with {svg_custom_class: "icon-inline mr-1 font-body"} %}
 				{% endif %}
-				{{ store.address }}
+				{# Panthera (2026-11-17, pedido del usuario): la dirección es Sarmiento 2153 (Bahía Blanca Plaza Shopping) y Monte Hermoso no va.
+				   La del panel dice otra cosa: se escribe fija hasta que se corrija allá. #}
+				Sarmiento 2153, Bahía Blanca
 			</li>
 		{% endif %}
 		{% if store.blog %}

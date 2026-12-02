@@ -57,10 +57,12 @@
         // 1b. (2026-11-13) Las dos direcciones venían en una sola fila ("Av. … 2153, Bahía Blanca - Dorrego 286, Monte Hermoso"):
         //     una fila por local, con la ciudad arriba.
         Array.prototype.forEach.call(document.querySelectorAll('.footer-menu-item'), function (li) {
-            if (!li.closest('.template-contact main, .template-contact section, .template-contact .container') || !li.querySelector('svg')) { return; }
+            if (!li.closest('.template-contact main, .template-contact section, .template-contact .container') || !li.querySelector('svg') || li.querySelector('.pnt-local-dir')) { return; }
             var txt = li.textContent.replace(/\s+/g, ' ').trim();
+            // (2026-11-17, pedido del usuario) un solo local: Sarmiento 2153, Bahía Blanca (el panel todavía dice Cabrera y Monte Hermoso)
+            if (/2153/.test(txt)) { txt = 'Sarmiento 2153, Bahía Blanca'; }
             var partes = txt.split(/\s+-\s+/);
-            if (partes.length < 2 || !partes.every(function (p) { return /\d/.test(p) && /,/.test(p); })) { return; }
+            if ((partes.length < 2 && !/2153/.test(txt)) || !partes.every(function (p) { return /\d/.test(p) && /,/.test(p); })) { return; }
             var molde = li.cloneNode(true);
             partes.forEach(function (p, i) {
                 var fila = i ? molde.cloneNode(true) : li;
@@ -196,9 +198,9 @@
             if (b.contains('template-product')) {
                 var t = document.querySelector('h1');
                 msg = s + 'Quería consultar por: ' + (t ? t.textContent.trim() : 'un producto') + ' (' + location.href + ')';
-            } else if (b.contains('template-category')) { msg = s + 'Quería consultar por los productos de esta categoría.'; }
+            } else if (b.contains('template-category')) { msg = s + 'Quería consultar por los productos de la categoría "' + (function(){var h=document.querySelector('h1');return (h&&h.textContent.trim())||document.title.split(/[–|-]/)[0].trim();})() + '".'; }
             else if (b.contains('template-cart')) { msg = s + 'Tengo una consulta con mi pedido.'; }
-            else { msg = s + 'Quería hacerles una consulta.'; }
+            else { msg = s + (location.pathname==='/'?'Quería hacerles una consulta.':'Quería hacerles una consulta sobre: ' + document.title.split(/[–|]/)[0].trim() + '.'); }
             waBtn.setAttribute('href', href.split('?')[0] + '?text=' + encodeURIComponent(msg));
         };
         setTimeout(waSaludo, 1500);   // después de marca.js (en compu ya lo puso: no se toca)

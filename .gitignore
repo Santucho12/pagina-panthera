@@ -9,6 +9,7 @@ node_modules/
 # Capturas y salidas de las pruebas (se vuelven a generar con las herramientas)
 /revision-*/
 herramientas/**/capturas/
+herramientas/**/capturas-*/
 herramientas/**/tmp/
 herramientas/oreja/pruebas/**/*.png
 herramientas/oreja/pruebas/**/*.jpg

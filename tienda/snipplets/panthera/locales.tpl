@@ -7,8 +7,7 @@
 {% set pnt_ig = store.instagram ?: 'https://instagram.com/panthera.ok' %}
 {% set pnt_wa = store.whatsapp ?: 'https://wa.me/5492915661062' %}
 {% set pnt_locales = [
-    { ciudad: 'Bahía Blanca', calle: 'Av. Alberto Pedro Cabrera 2153', mapa: 'https://www.google.com/maps/search/?api=1&query=Av.%20Alberto%20Pedro%20Cabrera%202153%2C%20Bah%C3%ADa%20Blanca', estilo: 'negro' },
-    { ciudad: 'Monte Hermoso', calle: 'Dorrego 286', mapa: 'https://www.google.com/maps/search/?api=1&query=Dorrego%20286%2C%20Monte%20Hermoso', estilo: 'rosa' }
+    { ciudad: 'Bahía Blanca', calle: 'Sarmiento 2153', mapa: 'https://www.google.com/maps/search/?api=1&query=Bah%C3%ADa%20Blanca%20Plaza%20Shopping%2C%20Sarmiento%202153%2C%20Bah%C3%ADa%20Blanca', estilo: 'negro' }
 ] %}
 
 <section class="pnt-s pnt-lo" id="nuestros-locales" aria-labelledby="pnt-lo-t">
@@ -18,7 +17,7 @@
                 <p class="pnt-s-eb">Nuestros locales</p>
                 <h2 class="pnt-s-titulo" id="pnt-lo-t">Vení a conocernos</h2>
             </div>
-            <p class="pnt-s-bajada">Estamos en Bahía Blanca y en Monte Hermoso. Escribinos por WhatsApp para consultar los horarios.</p>
+            <p class="pnt-s-bajada">Estamos en el Bahía Blanca Plaza Shopping. Escribinos por WhatsApp para consultar los horarios.</p>
         </header>
 
         <div class="pnt-lo-grid">

@@ -394,11 +394,12 @@ html.pnt-or-barra body[class] a.btn-whatsapp { bottom: calc(96px + env(safe-area
     transition: box-shadow 0.5s ease;
 }
 .pnt-co-cab { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; padding: 0 92px 26px 28px; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.pnt-co-ciudad { margin-bottom: 8px; color: rgba(255, 255, 255, 0.72); font-size: 12px; font-weight: 700; letter-spacing: 0.2em; line-height: 1.2; text-transform: uppercase; }
-.pnt-co-dir { color: var(--pnt-blanco); font-size: clamp(22px, 2.3vw, 31px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
-.pnt-co-linea { display: block; width: 34px; height: 1px; margin: 14px 0 12px; background: rgba(255, 255, 255, 0.7); transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.pnt-co-nota { display: flex; align-items: center; gap: 7px; color: rgba(255, 255, 255, 0.9); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; line-height: 1.2; text-transform: uppercase; }
-.pnt-co-nota svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pnt-co-ciudad { margin-bottom: 6px; color: rgba(255, 255, 255, 0.72); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; line-height: 1.2; text-transform: uppercase; }
+/* (2026-11-17, pedido: "más pequeño el texto por encima del video") antes clamp(22px, 2.3vw, 31px) */
+.pnt-co-dir { color: var(--pnt-blanco); font-size: clamp(17px, 1.55vw, 22px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
+.pnt-co-linea { display: block; width: 34px; height: 1px; margin: 11px 0 10px; background: rgba(255, 255, 255, 0.7); transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pnt-co-nota { display: flex; align-items: center; gap: 7px; color: rgba(255, 255, 255, 0.9); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; line-height: 1.2; text-transform: uppercase; }
+.pnt-co-nota svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pnt-co-pin {
     position: absolute;
     right: 22px;
@@ -486,10 +487,10 @@ html.pnt-or-barra body[class] a.btn-whatsapp { bottom: calc(96px + env(safe-area
     .pnt-s-btn.pnt-co-btn svg { width: 16px; height: 16px; }
     .pnt-co-largo { display: none; }
     .pnt-co-cab { padding: 0 76px 20px 20px; }
-    .pnt-co-ciudad { font-size: 10px; }
-    .pnt-co-dir { font-size: 21px; }
+    .pnt-co-ciudad { font-size: 9px; }
+    .pnt-co-dir { font-size: 17px; }
     .pnt-co-linea { margin: 11px 0 10px; }
-    .pnt-co-nota { font-size: 9.5px; }
+    .pnt-co-nota { font-size: 9px; }
     .pnt-co-pin { right: 14px; bottom: 18px; width: 46px; height: 46px; }
     .pnt-co-pin svg { width: 21px; height: 21px; }
     .pnt-co-dato { gap: 6px; padding: 16px 4px; }

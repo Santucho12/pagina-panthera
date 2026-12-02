@@ -8,11 +8,13 @@
    recortado apenas arriba (la hora y la batería del celular al final) y abajo (la marca de agua), SIN bajarle la calidad (pedido):
    1244×1420 como el original, sin audio, ~12 MB (hecho con
    Chrome, sin ffmpeg). El anterior quedó en respaldos/2026-11-17-conocenos-video-anterior/. ?v= para que nadie vea el viejo guardado.
+   (2026-11-17, "se traba un poco al principio") el archivo traía un cuadro congelado 1,2 s (y otro de 0,2 s) al medio segundo: se
+   les corrigió la duración en el mp4 (misma imagen y calidad; ahora dura 10,1 s). Original en respaldos/2026-11-17-conocenos-video-antes-de-sacar-congelado/.
    Datos: los de la página de Contacto de la tienda (igual que locales.tpl). NO hay horarios cargados: no se inventan, se consultan
    por WhatsApp. Que el local está dentro del shopping lo dijo el usuario (2026-11-11; "a mano izquierda" se sacó a pedido el 2026-11-16).
    ⚠️ Preparado en local: NO subido todavía. #}
 {% set pnt_co_wa = store.whatsapp ?: 'https://wa.me/5492915661062' %}
-{% set pnt_co_mapa_bb = 'https://www.google.com/maps/search/?api=1&query=Av.%20Alberto%20Pedro%20Cabrera%202153%2C%20Bah%C3%ADa%20Blanca' %}
+{% set pnt_co_mapa_bb = 'https://www.google.com/maps/search/?api=1&query=Bah%C3%ADa%20Blanca%20Plaza%20Shopping%2C%20Sarmiento%202153%2C%20Bah%C3%ADa%20Blanca' %}
 
 <section class="pnt-s pnt-co" id="conocenos" aria-labelledby="pnt-co-t" data-pnt-conocenos>
     <div class="pnt-co-caja">
@@ -21,10 +23,10 @@
                 <span class="pnt-co-media">
                     <video class="pnt-co-video" muted loop playsinline preload="none" width="1244" height="1420" aria-hidden="true"
                         poster="{{ 'panthera/conocenos/poster-local.webp' | static_url }}?v=20261117"
-                        data-src="{{ 'panthera/conocenos/video-local.mp4' | static_url }}?v=20261117"></video>
+                        data-src="{{ 'panthera/conocenos/video-local.mp4' | static_url }}?v=20261117b"></video>
                     <span class="pnt-co-cab">
                         <span class="pnt-co-ciudad">Bahía Blanca</span>
-                        <span class="pnt-co-dir">Av. Alberto Pedro Cabrera 2153</span>
+                        <span class="pnt-co-dir">Sarmiento 2153</span>
                         <span class="pnt-co-linea"></span>
                         <span class="pnt-co-nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5A5.5 5.5 0 0 1 20 14.5V20"/></svg><span>Dentro del shopping</span></span>
                     </span>
@@ -45,7 +47,7 @@
             </div>
         </div>
         <div class="pnt-co-datos pnt-rv" style="--pnt-rv-demora: 120ms" data-wa-evitar>
-            <a class="pnt-co-dato" href="{{ pnt_co_mapa_bb }}" target="_blank" rel="noopener"><span class="pnt-co-rotulo">Bahía Blanca</span><b class="pnt-co-valor">Av. Alberto Pedro Cabrera 2153</b><span class="pnt-co-sub">Dentro del shopping</span></a>
+            <a class="pnt-co-dato" href="{{ pnt_co_mapa_bb }}" target="_blank" rel="noopener"><span class="pnt-co-rotulo">Bahía Blanca</span><b class="pnt-co-valor">Sarmiento 2153</b><span class="pnt-co-sub">Dentro del shopping</span></a>
             {# Horario pasado por el usuario (2026-11-11): de 10 a 21 hs. No dijo los días: no se agregan #}
             <div class="pnt-co-dato"><span class="pnt-co-rotulo">Horario</span><b class="pnt-co-valor">10:00 a 21:00 hs</b><span class="pnt-co-sub">Horario de atención</span></div>
             <a class="pnt-co-dato" href="{{ pnt_co_wa }}" target="_blank" rel="noopener"><span class="pnt-co-rotulo">WhatsApp</span><b class="pnt-co-valor">291 566-1062</b><span class="pnt-co-sub">Escribinos tu consulta</span></a>

@@ -131,7 +131,7 @@ const or = await enOr(page, (raiz) => {
 });
 ok('oreja: aritos sin stock en oreja.tpl ' + or.sin.join(', '), or.sin.length > 0);
 ok('oreja: ninguna tarjeta de un arito sin stock', !or.cards.some((k) => or.sin.includes(k)));
-ok('oreja: una tarjeta por cada arito con stock', or.cards.length === or.con.length && or.dock.startsWith(or.cards.length + ' aros'), `${or.cards.length} tarjetas · ${or.con.length} con stock`);
+ok('oreja: una tarjeta por cada arito con stock', or.cards.length === or.con.length && or.dock.startsWith(or.cards.length + ' aritos'), `${or.cards.length} tarjetas · ${or.con.length} con stock`);
 const ent0 = (e0.or || '').split(',').filter(Boolean);
 ok('oreja: de entrada, 2 aritos y todos con stock', ent0.length === 2 && ent0.every((x) => or.con.includes(x.split(':')[1])), e0.or);
 ok('oreja: el póster es de los aritos de entrada de hoy', e0.or === e0.orposter, `${e0.or} · póster ${e0.orposter}`);

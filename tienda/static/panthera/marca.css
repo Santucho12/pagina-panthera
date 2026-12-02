@@ -4538,6 +4538,25 @@ html.pnt-nav-quieta .js-head-main.head-main { position: absolute !important; }
     .pnt-res-cab { padding: 0; }
     .pnt-res-ventana { padding-left: 0; padding-right: 0; }
 }
+/* Pocas reseñas (2026-11-30, pedido: "en caso de que haya menos reseñas, adaptá el contenido y el tamaño de las reseñas a la pantalla"):
+   en vez de dejar lugares vacíos a la derecha, las tarjetas se reparten todo el ancho (marca.js pone data-cant = 1, 2, 3 o "muchas").
+   Compu: 1 = todo el ancho, 2 = mitades, 3 = tercios. Tablet y celular: 1 = todo el ancho (sin asomar una tarjeta que no existe).
+   Cuanto más ancha la tarjeta, más grande la letra, sin pasar de ~68 caracteres por renglón para que se lea cómodo. */
+.pnt-res[data-cant="1"] .pnt-res-item { flex-basis: 100%; padding: clamp(24px, 3vw, 36px) clamp(22px, 3.4vw, 44px) clamp(20px, 2.4vw, 30px); }
+.pnt-res[data-cant="1"] .pnt-res-texto { max-width: 68ch; font-size: clamp(16px, 1.45vw, 19px); }
+@media (min-width: 1100px) {
+    .pnt-res[data-cant="2"] .pnt-res-item { flex-basis: calc((100% - 16px) / 2); padding: 30px 32px 24px; }
+    .pnt-res[data-cant="2"] .pnt-res-texto { max-width: 60ch; font-size: 16.5px; }
+    .pnt-res[data-cant="3"] .pnt-res-item { flex-basis: calc((100% - 32px) / 3); }
+}
+@media (max-width: 767px) { .pnt-res[data-cant="1"] .pnt-res-item { padding: 24px 22px 20px; } }
+/* Una sola, en tablet y compu: cita destacada y centrada (con la frase sola a la izquierda, la tarjeta a todo el ancho quedaba vacía a la derecha) */
+@media (min-width: 768px) {
+    .pnt-res[data-cant="1"] .pnt-res-cuerpo { align-items: center; text-align: center; }
+    .pnt-res[data-cant="1"] .pnt-res-texto { flex: none; max-width: 46ch; margin: 14px auto 20px; font-size: clamp(18px, 1.8vw, 23px); line-height: 1.45; }
+    .pnt-res[data-cant="1"] .pnt-res-pie { justify-content: center; padding-top: 0; border-top: 0; }
+    .pnt-res[data-cant="1"] .pnt-res-quien { text-align: left; }
+}
 
 /* Flechas A LOS COSTADOS de las reseñas y de "Te va a interesar", por fuera de las tarjetas y centradas en su alto (pedido 2026-11-12).
    Se corren hacia afuera lo que permite el margen de la pantalla (como mucho 58 px); en celular no hay flechas (se desliza). */

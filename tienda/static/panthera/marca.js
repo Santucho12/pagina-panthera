@@ -22,11 +22,371 @@
 // /ofertas/). Antes era una página armada con código en /todos-los-productos/?ofertas con los productos de "No los dejes escapar"; esa dirección
 // ahora lleva a la categoría. ⚠️ Mientras la categoría esté OCULTA, Tiendanube no muestra su página ("no encontrada"): el carrusel del inicio
 // sigue con los productos que eligió el panel para la sección, y el menú / el cartel llevan a una página que todavía no anda.
+// (2026-11-26, pedido: "en ofertas debe decir hasta 50%… tanto en el inicio como en la section ofertas"): el "Hasta X%" de la tarjeta roja
+// del carrusel del inicio y de la franja SALE de Ofertas nunca dice menos de esto (si un producto tiene más descuento, dice ese).
+// (2026-12-01) Ya no se usa: la tarjeta roja y la franja SALE muestran la promoción de Navidad (PNT_PROMO, abajo).
+var OFERTAS_HASTA = 0;
+// (2026-12-01, pedido: "reemplazar el cartel con 40% de transferencia + 10% off, etcétera, y todo lo que hable de 50% de descuento por esto:
+// 3x2 en todos los productos, combinás como quieras · 20% off efectivo o transferencia · 3 y 6 cuotas sin interés") PROMOCIÓN DE NAVIDAD.
+// La usan la franja rosa de arriba (franja), la tarjeta roja de "No los dejes escapar" (mvPortada) y la franja SALE de Ofertas (franjaSale).
+// El cartel del inicio la tiene escrita en snipplets/panthera/hero-oferta.tpl. Los textos van tal cual los decidió el usuario.
+var PNT_PROMO = window.PNT_PROMO = {
+    franja: ['3x2 en todos los productos · Combinás como quieras', '20% OFF en efectivo o transferencia', '3 y 6 cuotas sin interés'],
+    grande: '3x2',
+    bajada: 'en todos los productos',
+    extra: '20% OFF en efectivo o transferencia'
+};
 var PNT_OFERTAS = window.PNT_OFERTAS = {
     ruta: '/ofertas/',
     url: '/ofertas/?sort_by=created-descending',     // con el orden ya puesto: así la página no se recarga (ver ORDEN_TEMPRANO)
     es: function () { return !!document.body && document.body.classList.contains('template-category') && /^\/ofertas\/?$/.test(location.pathname); }
 };
+
+/* ══ INTERRUPTOR DE RESEÑAS (pedido del usuario 2026-11-17) ══════════════════════════════════════════════════════════
+   0 = ninguna reseña en ningún lado (ni la franja de la ficha ni las estrellas de las tarjetas, en local ni en la tienda).
+   1 = solo en local: en localhost se ven (las de muestra); en la tienda publicada no aparece ninguna.
+   2 = en local y en la tienda publicada, CON las de muestra (inventadas) en las dos. SOLO PARA PROBAR (pedido del
+       usuario 2026-11-17: la tienda todavía no está abierta a clientes). ⚠️ Antes de abrirla al público, volver a 1 o 0. */
+window.PNT_RESENAS = 2;
+window.PNT_RES_LOCAL = /^(localhost|127\.0\.0\.1)$|\.cloudshell\.dev$/.test(location.hostname);
+// ¿Se usan las reseñas de muestra? Con 1, solo en local; con 2, en todos lados
+window.PNT_RES_MUESTRA = window.PNT_RESENAS === 2 || (window.PNT_RESENAS === 1 && window.PNT_RES_LOCAL);
+// ¿Se muestran reseñas en esta página? (0: nunca; 1: solo en local; 2: en local y, las reales, en la tienda)
+window.PNT_RES_SI = window.PNT_RESENAS === 2 || (window.PNT_RESENAS === 1 && window.PNT_RES_LOCAL);
+document.documentElement.classList.toggle('pnt-res-si', window.PNT_RES_SI);
+
+/* ══ RESEÑAS DE MUESTRA: cuántas, de cuándo y qué dicen (2026-11-30) ════════════════════════════════════════════════════
+   Pedido del usuario (2026-11-30): "revisá con lujo de detalle todas las reseñas… y modificá las que no tienen sentido (por ejemplo, que se
+   hable de talle en un arito)" y "reducí un poco la cantidad de reseñas por producto: donde había 8, poné 6".
+   Antes eran 24 textos para todos los productos, casi todos en femenino ("es más linda", "la uso con las otras", "me ayudaron a elegir el
+   talle"): pensados para una pulsera, caían en aritos, charms o anillos. Ahora cada producto toma textos de SU tipo (perfil) y algunos que
+   no nombran al producto (atención, envío, pago). Una sola cuenta para la tarjeta y la ficha (pedido 2026-11-17: "el mismo puntaje y cantidad
+   de reseñas que en la tarjeta"):
+   - Cuántas: las de antes × 0,75 (de 1 a 8; sale del número del producto). Los que terminan en 0 o 5, o con resto 0 de 11, no tienen.
+   - De cuándo: ninguna es de antes de que existiera el producto. La fecha de alta sale de su número (los ids de Tiendanube crecen con el
+     tiempo; ANCLAS = productos de esta tienda con su fecha de alta real) y una reseña recién aparece 7 días después del alta: un producto
+     recién subido no tiene ninguna y las va sumando con los días. Las que hablan de usarlo hace rato ("lo uso todos los días") piden tiempo (uso).
+   - Estrellas: casi todas de 5 y a lo sumo 2 de 4, sin bajar de 4,2 de promedio (pedido 2026-11-10). El promedio es el de las que se ven
+     (antes podía decir "4,3 · 1 reseña" con una sola reseña de 5).
+   - Textos: {o} y {lo} siguen al producto (arito / argollita, aros / argollitas). req = lo que tiene que tener el producto (talle, charms,
+     cierre, piedras, disney) y no = lo que no (un arito de Donald no se usa "para un casamiento"). De cada tema, uno por producto (no se
+     juntan dos quejas por el envío ni dos "súper atentos por WhatsApp"). Nunca la palabra "agujero" (pedido 2026-11-12) ni cosas que no
+     sabemos si Panthera hace (nada de "notita escrita a mano"). El local es el del shopping de Bahía Blanca: nadie "recibe rápido en Bahía".
+   - Pocas (1 o 2): la primera habla del producto y ninguna es una frase suelta de menos de 40 letras. La ficha anota cuántas hay
+     (data-cant) y marca.css ("Pocas reseñas") reparte las tarjetas en todo el ancho; una sola va como cita destacada (pedido 2026-11-30).
+   Prueba: node herramientas/revision/resenas-muestra.mjs (las arma para todos los productos de la tienda y revisa que tengan sentido). */
+window.PNT_RES = (function () {
+    var DIA = 864e5;
+    // Productos de la tienda con su fecha de alta real (MCP de Tiendanube, 2026-11-30): [id, año, mes, día]
+    var ANCLAS = [[57600423, 2020, 7, 27], [95769920, 2021, 8, 9], [117907165, 2022, 4, 22], [149152220, 2022, 12, 28], [173863918, 2023, 6, 24],
+        [199835779, 2024, 2, 3], [216878798, 2024, 6, 13], [229442340, 2024, 9, 7], [267390559, 2025, 4, 28], [274792263, 2025, 6, 5],
+        [297821903, 2025, 10, 3], [305148124, 2025, 11, 4], [321471199, 2026, 1, 28], [339464352, 2026, 4, 21], [353898865, 2026, 7, 3],
+        [359877409, 2026, 8, 7], [364282161, 2026, 8, 30], [382998385, 2026, 11, 23], [384641172, 2026, 11, 30]]
+        .map(function (a) { return [a[0], Date.UTC(a[1], a[2] - 1, a[3], 15)]; });
+    function alta(id) {
+        var a = ANCLAS[0], b = ANCLAS[1];
+        for (var i = 1; i < ANCLAS.length; i++) { a = ANCLAS[i - 1]; b = ANCLAS[i]; if (id <= b[0]) { break; } }
+        return a[1] + (id - a[0]) * (b[1] - a[1]) / (b[0] - a[0]);   // antes de la primera o después de la última: sigue el tramo más cercano
+    }
+    // Un número fijo para cada texto (el mismo en todos los navegadores y todos los días)
+    function h(t) {
+        var x = 7;
+        for (var i = 0; i < t.length; i++) { x = (x * 31 + t.charCodeAt(i)) >>> 0; }
+        x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5;
+        return x >>> 0;
+    }
+    function cuantas(id) { var n = id % 11; return (!id || !n || id % 5 === 0) ? 0 : Math.max(1, Math.round(n * 0.75)); }
+
+    // Las reseñas que se ven HOY: estrellas, días desde que se escribió y cuánto podía hacer que lo tenía (usada)
+    function lista(id, ahora) {
+        id = +id || 0; ahora = ahora || Date.now();
+        var max = cuantas(id), out = [];
+        if (!max) { return out; }
+        var edad = (ahora - alta(id)) / DIA, dias = 2 + h(id + ':c') % 19, cuatro = 0;
+        for (var k = 0; k < max; k++) {
+            if (k) { dias += 2 + h(id + ':g' + k) % 13; }
+            if (dias > edad - 7) { break; }   // todavía no: el producto es muy nuevo (y las que siguen son más viejas)
+            var e = 5;
+            if (h(id + ':e' + k) % 100 < 22 && cuatro < 2 && cuatro + 1 <= 0.8 * (k + 1)) { e = 4; cuatro++; }
+            out.push({ k: k, estrellas: e, dias: dias, usada: edad - dias, fecha: ahora - dias * DIA });
+        }
+        return out;
+    }
+    function resumen(id) {
+        var l = lista(id), s = 0;
+        if (!l.length) { return null; }
+        l.forEach(function (r) { s += r.estrellas; });
+        return { total: l.length, prom: s / l.length };
+    }
+    function cuando(d) {
+        if (d < 7) { return 'hace ' + d + ' días'; }
+        if (d < 14) { return 'hace 1 semana'; }
+        if (d < 30) { return 'hace ' + Math.floor(d / 7) + ' semanas'; }
+        if (d < 60) { return 'hace 1 mes'; }
+        return 'hace ' + Math.floor(d / 30) + ' meses';
+    }
+
+    // ── Textos ── [estrellas, texto, opciones]. Opciones: req = lo que tiene que tener el producto ('talle charms cierre piedras disney'); no = lo que NO;
+    // uso = días que tenía que tenerlo ya ("lo uso todos los días"); tema = de cada tema, uno solo por producto (que no se junten dos quejas
+    // por el envío ni dos "súper atentos por WhatsApp"); autor 'h' = lo firma un varón (le regala algo a su novia); madre = día de la madre.
+    // Los que no nombran al producto: sirven para cualquiera
+    var COMUN = [
+        [5, 'Súper atentos por WhatsApp, me respondieron todas las dudas al toque antes de comprar.', { tema: 'whatsapp' }],
+        [5, 'Pagué con transferencia y con el descuento me salió re bien. Me llegó en 3 días.', { tema: 'rapido' }],
+        [5, 'Es la segunda vez que les compro y nada que decir. Todo impecable.', { tema: 'vuelvo' }],
+        [5, 'Ya perdí la cuenta de cuántas cosas les compré 🙈 nunca me fallaron.', { tema: 'vuelvo' }],
+        [5, 'Primera compra online y re bien. Tenía mis dudas pero llegó todo perfecto y con seguimiento.'],
+        [5, 'Compré para mí y para mi hermana, las dos re contentas. Llegó rapidísimo a Neuquén.', { tema: 'rapido' }],
+        [5, 'Re conforme con la compra, llegó todo súper bien empaquetado 💕'],
+        [5, 'Excelente la atención en el local del shopping, las chicas re buena onda.', { tema: 'local' }],
+        [5, 'Pagué en 3 cuotas sin interés y llegó antes de lo que decía. Súper recomendable.', { tema: 'rapido' }],
+        [5, 'Todo perfecto de principio a fin. Ya estoy mirando qué me compro la próxima jaja'],
+        [5, 'Lo pedí un martes y el jueves ya lo tenía. Impecable.', { tema: 'rapido' }],
+        [5, 'Me ayudaron a elegir un regalo y acertaron 100%. Re buena atención.', { tema: 'whatsapp regalo' }],
+        [5, 'Muy buena calidad para el precio. Volvería a comprar sin dudarlo.'],
+        [5, 'Cada vez que entro a la página encuentro algo nuevo, me encanta 🙌'],
+        [4, 'Le saco una estrella porque el envío tardó un par de días más de lo que decía, pero llegó todo bien.', { tema: 'envio' }],
+        [4, 'Tardaron un poquito en contestarme el mensaje, pero después súper bien todo.', { tema: 'whatsapp' }],
+        [4, 'Todo bien. Le pongo 4 porque tuve que preguntar dos veces por el seguimiento del envío, pero llegó perfecto.', { tema: 'envio' }]
+    ];
+    var TIPOS = {
+        // Pulseras (la pulsera). Las "para charms" tienen talle, cierre y llevan charms
+        pulsera: [
+            [5, 'Me encantó!! Es más linda en persona que en las fotos. Ya la estoy usando todos los días.', { uso: 10, tema: 'diario' }],
+            [5, 'Súper atentos por WhatsApp, me ayudaron a elegir el talle y me quedó perfecta.', { req: 'talle', tema: 'whatsapp' }],
+            [5, 'Tenía miedo de que me quedara grande, pero el talle es justo. Ya le puse mis primeros charms 💕', { req: 'talle charms' }],
+            [5, 'Se la regalé a mi novia para el aniversario y quedó chocha. Ahora le voy regalando charms de a uno jaja', { req: 'charms', autor: 'h' }],
+            [5, 'La uso sola y también con charms, queda divina de las dos formas.', { req: 'charms', uso: 14 }],
+            [5, 'El cierre es re lindo y cierra firme, no tengo miedo de perderla.', { req: 'cierre' }],
+            [5, 'Me la probé en el local del shopping y me la llevé puesta jaja. Me asesoraron re bien.', { tema: 'local' }],
+            [5, 'Un regalo hermoso para el día de la madre. Mi vieja la usa todos los días.', { madre: 1, uso: 21, tema: 'diario' }],
+            [5, 'Divina, tal cual la foto. Combina con todo.'],
+            [5, 'Brilla un montón con la luz 😍', { req: 'piedras' }],
+            [5, 'Hermosaaa 😍'],
+            [5, 'Me la regalaron para mi cumple y no me la saco más. Ya le pasé la página a todas mis amigas jaja', { uso: 21 }],
+            [5, 'Muy delicada y re bien terminada. La cuido como dicen en la página y está impecable.', { uso: 30 }],
+            [4, 'Muy linda y de buena calidad. Le saco una estrella porque el envío tardó un par de días más, pero llegó perfecta.', { tema: 'envio' }],
+            [4, 'Está buenísima, solo que el cierre al principio cuesta un poco. Después le agarrás la mano.', { req: 'cierre' }],
+            [4, 'Me quedó un poquito justa, la próxima pido un talle más. Igual es hermosa.', { req: 'talle' }],
+            [4, 'Linda y prolija. Yo la hubiese querido un toque más gruesa, pero eso es gusto mío. La recomiendo igual.']
+        ],
+        // Brazaletes (el brazalete): sin talle
+        brazalete: [
+            [5, 'Me encantó!! Es más lindo en persona que en las fotos.'],
+            [5, 'Lo uso todos los días y combina con todo.', { uso: 21 }],
+            [5, 'Se lo regalé a mi novia y le encantó, no se lo saca más.', { autor: 'h', uso: 21 }],
+            [5, 'Tiene una terminación re linda. Lo uso con otras pulseras y queda divino.', { uso: 7 }],
+            [5, 'Divino, tal cual la foto 😍'],
+            [5, 'Me lo probé en el local del shopping y me lo llevé puesto.', { tema: 'local' }],
+            [4, 'Muy lindo. Me queda un poquito holgado en la muñeca, pero igual lo uso un montón.', { uso: 14 }],
+            [4, 'Lindo y bien terminado. Le saco una estrella porque tardó un poco más en llegar.', { tema: 'envio' }]
+        ],
+        // Charms (el charm): van en la pulsera
+        charm: [
+            [5, 'Me encantó!! Es más lindo en persona que en las fotos.'],
+            [5, 'Lo sumé a mi pulsera apenas llegó y queda divino con los otros charms.'],
+            [5, 'Ya es el cuarto charm que les compro 🙈 no puedo parar.', { tema: 'vuelvo' }],
+            [5, 'Se lo regalé a mi hermana para el cumple y ya lo tiene puesto en su pulsera.', { tema: 'regalo' }],
+            [5, 'Es chiquito pero se ve un montón en la pulsera. Re bien hecho.'],
+            [5, 'Lo compré para empezar mi pulsera y ahora quiero llenarla jaja'],
+            [5, 'Hermosooo 😍'],
+            [5, 'Divino, tal cual la foto.'],
+            [5, 'Brilla un montón, me encanta cómo queda con la luz.', { req: 'piedras' }],
+            [5, 'Soy re fan de Disney y este no podía faltar en mi pulsera ✨', { req: 'disney' }],
+            [5, 'Se lo regalé a mi hija y está chocha, no se quiere sacar la pulsera.', { req: 'disney', tema: 'regalo' }],
+            [5, 'Me lo regaló mi novio y me emocioné 🥹 es hermoso.'],
+            [5, 'Lo llevo todos los días en la pulsera y sigue impecable.', { uso: 30 }],
+            [5, 'Se lo regalé a mi mamá para que empiece su pulsera y le encantó.', { tema: 'regalo' }],
+            [5, 'Tiene un brillo hermoso y se nota que es de buena calidad.'],
+            [5, 'Es uno de mis favoritos de la pulsera 💕', { uso: 14 }],
+            [4, 'Muy lindo, aunque es un poquito más chico de lo que imaginaba. En la pulsera igual queda divino.'],
+            [4, 'Hermoso. Le saco una estrella porque tardó un par de días más en llegar, pero vino perfecto.', { tema: 'envio' }],
+            [4, 'Lindo y bien hecho. Me costó un poco pasarlo por la pulsera la primera vez, después ya está.']
+        ],
+        // Dijes para cadena (el dije): la cadena no viene
+        dije: [
+            [5, 'Lo puse en una cadenita que ya tenía y quedó hermoso.'],
+            [5, 'Me encantó, es súper delicado. Lo uso todos los días.', { uso: 21, tema: 'diario' }],
+            [5, 'Compré dos y los llevo juntos en la misma cadena, quedan re lindos.'],
+            [5, 'Re original, siempre me preguntan dónde lo compré.', { uso: 14 }],
+            [5, 'Se lo regalé a mi mejor amiga y le encantó, ya lo tiene puesto.'],
+            [5, 'Hermoso 😍 tal cual la foto.'],
+            [5, 'Chiquito y delicado, justo lo que buscaba para usar todos los días.', { tema: 'diario' }],
+            [5, 'Brilla un montón, me encanta.', { req: 'piedras' }],
+            [4, 'Muy lindo, es más chiquito de lo que pensaba pero igual me encanta.'],
+            [4, 'Lindo. Le saco una estrella porque el envío tardó un poco, pero llegó bien.', { tema: 'envio' }]
+        ],
+        // Colgantes y collares (el colgante). No sabemos si traen cadena: no se habla de ella
+        colgante: [
+            [5, 'Es hermoso, brilla un montón con la luz.', { req: 'piedras' }],
+            [5, 'Me lo regaló mi novio para el aniversario y me encantó 💕'],
+            [5, 'Es el colgante que más uso, queda divino con todo.', { uso: 30, tema: 'diario' }],
+            [5, 'Me encantó!! Es más lindo en persona que en las fotos.'],
+            [5, 'Se lo regalé a mi mamá y se emocionó. Lo usa todos los días.', { uso: 21, tema: 'diario' }],
+            [5, 'Súper delicado y bien terminado. Me preguntan un montón dónde lo compré.', { uso: 14 }],
+            [5, 'Divino, tal cual la foto.'],
+            [5, 'Lo compré para un casamiento y quedó perfecto con el vestido.', { no: 'disney' }],
+            [4, 'Muy lindo, aunque es un poco más chico de lo que se ve en la foto.'],
+            [4, 'Hermoso. Tardó un poquito más en llegar de lo que decía, pero vino perfecto.', { tema: 'envio' }]
+        ],
+        // Anillos (el anillo): de un solo tamaño, sin talles
+        anillo: [
+            [5, 'Me encantó!! Es más lindo en persona y me quedó perfecto.'],
+            [5, 'Lo uso todos los días y sigue impecable.', { uso: 30 }],
+            [5, 'Lo combino con otros anillos y queda divino.'],
+            [5, 'Re cómodo, me olvido de que lo tengo puesto.', { uso: 7 }],
+            [5, 'Se lo regalé a mi novia y le quedó justo. Acerté jaja', { autor: 'h' }],
+            [5, 'Brilla un montón 😍', { req: 'piedras' }],
+            [5, 'Divino, tal cual la foto.'],
+            [5, 'Me lo probé en el local del shopping y me lo llevé puesto.', { tema: 'local' }],
+            [4, 'Muy lindo! Me quedó un toque grande para el anular, así que lo uso en el mayor y listo.'],
+            [4, 'Lindo, aunque lo esperaba un poco más grueso. Igual lo uso un montón.', { uso: 7 }]
+        ],
+        // Aritos solitarios (el arito / la argollita): se venden de a uno
+        solitario: [
+            [5, 'Me encantó!! Es más lind{o} en persona que en las fotos.'],
+            [5, 'Me compré dos, un{o} para cada oreja jaja. Re lind{o}s.'],
+            [5, 'Súper livian{o}, no se siente para nada.', { uso: 7 }],
+            [5, 'Tengo piel sensible y no me hizo nada 🙌', { uso: 7 }],
+            [5, '{Lo} combino con otros aritos y queda divin{o}.', { tema: 'combino' }],
+            [5, '{Lo} usé para un casamiento y me preguntaron un montón dónde {lo} compré.', { no: 'disney' }],
+            [5, 'Soy re fan de Disney y no podía no tenerl{o} ✨', { req: 'disney' }],
+            [5, 'Se {lo} compré a mi hija y está chocha, no se {lo} quiere sacar.', { req: 'disney', tema: 'regalo' }],
+            [5, 'Es chiquit{o} pero se ve un montón. Divin{o}.'],
+            [5, 'Hermos{o} 😍 tal cual la foto.', { tema: 'foto' }],
+            [5, '{Lo} uso todos los días y no me molesta para nada.', { uso: 21 }],
+            [5, 'Es tal cual se ve en la foto, chiquit{o} y re delicad{o}. Me encantó.', { tema: 'foto' }],
+            [5, '{Lo} elegí para sumar algo distinto a la oreja y quedó re lind{o} con los que ya tenía.', { tema: 'combino' }],
+            [5, 'Me {lo} compré de capricho y no me arrepiento para nada, es divin{o}.'],
+            [5, 'Brilla un montón con la luz ✨', { req: 'piedras' }],
+            [5, 'Se {lo} regalé a mi sobrina y le encantó.', { tema: 'regalo' }],
+            [5, 'Me {lo} pongo para ir a trabajar y queda re prolij{o}.', { uso: 7, no: 'disney' }],
+            [5, 'Ideal para regalar, a mi amiga le encantó.', { tema: 'regalo' }],
+            [4, 'Muy lind{o}, aunque es más chiquit{o} de lo que pensaba. Igual me encanta.'],
+            [4, 'Lind{o}. Al principio me costó un poco el cierre, pero después le agarré la mano.'],
+            [4, 'Hermos{o}. Le saco una estrella porque el envío tardó un poquito, pero llegó bien.', { tema: 'envio' }]
+        ],
+        // Aros por par (los aros / las argollitas)
+        par: [
+            [5, 'Me encantaron!! Son más lind{o}s en persona que en las fotos.'],
+            [5, 'Súper livian{o}s, {lo}s uso todo el día y ni me acuerdo de que {lo}s tengo puest{o}s.', { uso: 14 }],
+            [5, 'Tengo piel sensible y no me hicieron nada 🙌', { uso: 7 }],
+            [5, '{Lo}s uso todos los días, combinan con todo.', { uso: 21, tema: 'diario' }],
+            [5, 'Se {lo}s regalé a mi mamá y le encantaron.', { tema: 'regalo' }],
+            [5, 'Re buena calidad y súper cómod{o}s.', { uso: 7 }],
+            [5, 'Hermos{o}s 😍 tal cual la foto.'],
+            [5, 'Divin{o}s, brillan un montón.', { req: 'piedras' }],
+            [5, 'Me {lo}s compré para un casamiento y quedaron perfect{o}s.', { no: 'disney' }],
+            [5, 'Delicad{o}s y re bien terminad{o}s. Ya quiero otro par jaja'],
+            [5, 'Se {lo}s regalé a mi hermana para el cumple y no se {lo}s saca más.', { uso: 21, tema: 'regalo' }],
+            [5, 'Ideales para todos los días, {lo}s uso para ir a trabajar.', { uso: 14, tema: 'diario' }],
+            [4, 'Muy lind{o}s, pero un poquito más chiquit{o}s de lo que esperaba. Igual me encantan.'],
+            [4, 'Hermos{o}s. El envío tardó un poco más de lo que decía, pero llegaron perfect{o}s.', { tema: 'envio' }],
+            [4, 'Lind{o}s. Al principio me costó un poco el cierre, después ya está.']
+        ],
+        // Ear cuffs y aros a presión (el ear cuff): no necesitan la oreja perforada
+        earcuff: [
+            [5, 'No tengo la oreja perforada y lo uso igual. ¡Queda re lindo!'],
+            [5, 'Re cómodo, me olvido de que lo tengo puesto.', { uso: 7 }],
+            [5, 'Me sorprendió lo fácil que es ponérselo, y no se mueve.', { tema: 'poner' }],
+            [5, 'Lo combino con mis aritos y queda divino, le da un toque distinto.'],
+            [5, 'Brilla un montón 😍', { req: 'piedras' }],
+            [5, 'Me encantó!! Es más lindo en persona.'],
+            [5, 'Lo uso para salir y siempre me preguntan dónde lo compré.', { uso: 14 }],
+            [5, 'Divino, tal cual la foto.'],
+            [4, 'Muy lindo. Al principio no sabía bien cómo ponérmelo, pero después le agarré la mano.', { tema: 'poner' }],
+            [4, 'Lindo, aunque en mi oreja queda un poquito flojo. Lo ajusté apenas y quedó bien.', { tema: 'poner' }]
+        ],
+        // Porta charms (el porta charm): se abre para cambiar los charms
+        portacharm: [
+            [5, 'Re práctico, lo abro y cambio los charms cuando quiero.'],
+            [5, 'Me encantó para llevar mis charms de otra forma.'],
+            [5, 'Lo uso con dos charms y queda hermoso.'],
+            [5, 'Divino, tal cual la foto.'],
+            [4, 'Muy lindo, aunque es más chiquito de lo que pensaba.']
+        ]
+    };
+    var MUJERES = ['Cami R.', 'Sofía M.', 'Agus', 'Flor B.', 'Lu Pereyra', 'Valen G.', 'Meli', 'Juli A.', 'Cande', 'Pau S.', 'Mica', 'Rochi',
+        'Brenda', 'Antonella F.', 'Gime', 'Lucía C.', 'Nati', 'Maru', 'Jose', 'Carla D.'];
+    var VARONES = ['Nico', 'Martín G.', 'Fede R.', 'Juan P.', 'Mati', 'Lucas B.'];   // los que le regalan algo a su novia
+
+    // Qué es el producto: categorías de la tienda (ids, de la ficha) y, si no alcanzan, el nombre y la descripción
+    function perfil(d) {
+        var nombre = String(d.nombre || '').replace(/\s*[-–—]\s*\d+\s*$/, '').trim(), cats = d.cats || [], desc = String(d.desc || '');
+        var en = function () { for (var i = 0; i < arguments.length; i++) { if (cats.indexOf(arguments[i]) >= 0) { return true; } } return false; };
+        var t;
+        if (en(6529568) || /^ear ?cuff/i.test(nombre) || /\baros? a presi[oó]n/i.test(desc)) { t = 'earcuff'; }
+        else if (en(23450476, 23450478) || /venta\s*por par/i.test(desc)) { t = 'par'; }
+        else if (en(23450477, 23450479) || /\baro solitario/i.test(desc)) { t = 'solitario'; }
+        else if (en(6305125)) { t = /^(aros|argollitas|argollas|pasantes|perlas)\b/i.test(nombre) ? 'par' : 'solitario'; }
+        else if (en(27243519) || /^pulsera/i.test(nombre)) { t = 'pulsera'; }
+        else if (en(27243520, 6305128) || /^brazalete/i.test(nombre)) { t = 'brazalete'; }
+        else if (en(6305124) || /^anillo/i.test(nombre)) { t = 'anillo'; }
+        else if (en(19228898, 6305127) || /^colgante/i.test(nombre)) { t = 'colgante'; }
+        else if (en(31676619)) { t = 'dije'; }
+        else if (en(13081810) || /porta ?charm/i.test(nombre)) { t = 'portacharm'; }
+        else if (en(10424476, 37997304, 37997305) || /tipo\s*charm/i.test(desc)) { t = 'charm'; }
+        else { t = 'comun'; }   // no se sabe qué es: solo textos que no lo nombran
+        return {
+            tipo: t,
+            fem: t === 'pulsera' || (t === 'solitario' && /^argoll/i.test(nombre)) || (t === 'par' && /^(argoll|perla)/i.test(nombre)),
+            tiene: {
+                talle: (d.opciones || []).some(function (o) { return /\d\s*cm\b/i.test(o); }),
+                charms: en(27243519), cierre: en(27243519),
+                piedras: /circon|cristal|crystal|strass|shine/i.test(nombre + ' ' + desc),
+                disney: en(37997304, 17450193)
+            }
+        };
+    }
+    function genero(t, fem) {
+        return t.replace(/\{(o|lo|Lo)\}/g, function (m, k) { return k === 'o' ? (fem ? 'a' : 'o') : k === 'lo' ? (fem ? 'la' : 'lo') : (fem ? 'La' : 'Lo'); });
+    }
+    // Día de la madre: 3.er domingo de octubre. Ese texto, solo si la reseña es de las semanas siguientes y el producto ya existía
+    function enDiaDeLaMadre(r, id) {
+        var f = new Date(r.fecha), y = f.getFullYear(), uno = new Date(y, 9, 1).getDay(), dm = new Date(y, 9, 1 + (7 - uno) % 7 + 14).getTime();
+        return r.fecha >= dm && r.fecha <= dm + 45 * DIA && alta(id) < dm - 10 * DIA;
+    }
+    // ¿Este texto le sirve a esta reseña? s = qué tan estricto: { pocas, temas, usados } (se va aflojando si no aparece ninguno)
+    function sirve(t, r, p, id, s) {
+        var o = t[2] || {};
+        if (t[0] !== r.estrellas || (s.usados && s.usados[t[1]])) { return false; }
+        if (o.tema && s.temas && o.tema.split(' ').some(function (x) { return s.temas[x]; })) { return false; }
+        if (o.req && o.req.split(' ').some(function (q) { return !p.tiene[q]; })) { return false; }
+        if (o.no && p.tiene[o.no]) { return false; }   // p. ej. un arito de Donald no se usa "para un casamiento"
+        if (o.uso && r.usada < o.uso) { return false; }
+        if (o.madre && !enDiaDeLaMadre(r, id)) { return false; }
+        if (s.pocas && t[1].length < 40) { return false; }   // con 1 o 2 reseñas, nada de "Hermosooo 😍" solo: la tarjeta queda ancha y vacía
+        return true;
+    }
+    // Las reseñas de la ficha: { estrellas, texto, nombre, cuando }. Sin repetir texto, tema ni nombre en un mismo producto
+    function resenas(id, p) {
+        id = +id || 0;
+        p = p || { tiene: {} };
+        var l = lista(id), usados = {}, temas = {}, nombres = {}, propios = TIPOS[p.tipo] || [], pocas = l.length <= 2;
+        // De lo más estricto a lo menos (lo último no debería hacer falta nunca: lo revisa la prueba)
+        var vueltas = [{ pocas: pocas, temas: temas, usados: usados }, { temas: temas, usados: usados }, { usados: usados }, {}];
+        return l.map(function (r) {
+            // 7 de cada 10 hablan del producto; las otras, de la atención, el envío o el pago. Con 1 o 2 reseñas, la primera habla del producto
+            var delProducto = pocas ? r.k === 0 : h(id + ':p' + r.k) % 100 < 70;
+            var orden = propios.length && delProducto ? [propios, COMUN] : [COMUN, propios], t = null;
+            for (var v = 0; v < vueltas.length && !t; v++) {
+                for (var g = 0; g < 2 && !t; g++) {
+                    // entre los que sirven, uno cualquiera (parejo: antes, al saltear los de 4 ★ del final, caía casi siempre en el primero)
+                    var cand = orden[g].filter(function (c) { return sirve(c, r, p, id, vueltas[v]); });
+                    if (cand.length) { t = cand[h(id + ':t' + r.k + ':' + g) % cand.length]; }
+                }
+            }
+            if (!t) { t = [r.estrellas, 'Re conforme con la compra.']; }
+            usados[t[1]] = 1;
+            if (t[2] && t[2].tema) { t[2].tema.split(' ').forEach(function (x) { temas[x] = 1; }); }
+            var quienes = (t[2] && t[2].autor === 'h') ? VARONES : MUJERES, n0 = h(id + ':n' + r.k) % quienes.length, nombre = quienes[n0];
+            for (var q = 0; q < quienes.length && nombres[nombre]; q++) { nombre = quienes[(n0 + q) % quienes.length]; }
+            nombres[nombre] = 1;
+            return { estrellas: r.estrellas, texto: genero(t[1], p.fem), nombre: nombre, cuando: cuando(r.dias) };
+        });
+    }
+    return { lista: lista, resumen: resumen, perfil: perfil, resenas: resenas, alta: alta, cuando: cuando, TIPOS: TIPOS, COMUN: COMUN };
+})();   // ══ fin PNT_RES
 
 (function () {
     'use strict';
@@ -74,14 +434,36 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
     var ICONO_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>';
 
     /* ── 1. Franja de beneficios ─────────────────────────────────────────── */
+    // (2026-11-26) Campaña "50 % OFF" (llega gente de un video que promete 50 %): la franja queda QUIETA y dice solo esto, en todas las
+    // páginas. Para volver a la franja en movimiento con los textos del panel (Diseño → Barra de anuncios), dejarla vacía: ''.
+    // (2026-12-01) Navidad: los textos de la promoción (PNT_PROMO.franja), en movimiento con los del panel que no hablen de otro descuento
+    var CAMPANA_FRANJA = PNT_PROMO.franja;      // antes: '40% OFF + 10% extra con transferencia' (2026-11-26)
     function franja() {
         if (document.querySelector('.pnt-barra')) { return; }
+        if (false && CAMPANA_FRANJA) {   // (2026-11-26) ya no queda quieta: "se debería mover y aparecer más"
+            var quieta = document.createElement('div');
+            quieta.className = 'pnt-barra pnt-barra-quieta';
+            quieta.setAttribute('role', 'region');
+            quieta.setAttribute('aria-label', 'Beneficios');
+            quieta.innerHTML = '<div class="pnt-barra-pista"><span></span></div>';
+            quieta.querySelector('span').textContent = CAMPANA_FRANJA;
+            document.body.insertBefore(quieta, document.body.firstChild);
+            return;
+        }
         var textos = [];
         document.querySelectorAll('.js-adbar .swiper-slide:not(.swiper-slide-duplicate)').forEach(function (s) {
             var t = s.textContent.replace(/\s+/g, ' ').trim();
             if (t && textos.indexOf(t) === -1) { textos.push(t); }
         });
-        if (!textos.length) { textos = BENEFICIOS_DE_RESPALDO; }
+        if (!textos.length) { textos = BENEFICIOS_DE_RESPALDO.slice(); }
+        // (2026-11-17, pedido del usuario: "agregá un tercero acá que diga Hasta 50% off"): se suma a los del panel si no está
+        // (2026-12-01) Navidad: la promoción va primero; del panel quedan los textos que no hablan de un descuento (el 40 %, el 10 %…) ni
+        // repiten uno de la promoción (el panel ya dice "3 y 6 cuotas sin interés"). Ya no se agrega "Hasta 50% off".
+        if (CAMPANA_FRANJA && CAMPANA_FRANJA.length) {
+            var igual = function (a, b) { return a.toLowerCase().replace(/\s+/g, ' ') === b.toLowerCase().replace(/\s+/g, ' '); };
+            textos = textos.filter(function (t) { return !/%/.test(t) && !CAMPANA_FRANJA.some(function (c) { return igual(c, t); }); });
+            textos = CAMPANA_FRANJA.concat(textos);
+        }
         // Con pocos textos se repiten hasta llenar media vuelta; la pista va dos veces para que el loop no corte
         var mitad = [];
         while (mitad.length < 4) { mitad = mitad.concat(textos); }
@@ -195,6 +577,8 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
         function esFoto(el) {
             for (var n = el; n && n !== document.body; n = n.parentElement) {
                 if (/^(IMG|VIDEO|PICTURE|CANVAS|IFRAME)$/.test(n.tagName)) { return true; }
+                // (2026-12-01) Navidad: con la foto en el hero, a la izquierda (debajo del buscador) hay un fondo rosa claro, no una foto
+                if (n.matches && n.matches('.pnt-hero-v') && root.classList.contains('pnt-hero-foto')) { return false; }
                 if (n.matches && n.matches('[data-store="home-slider"], .pnt-banner, .pnt-hero-v')) { return true; }
                 var cs = getComputedStyle(n);
                 if (cs.backgroundImage && cs.backgroundImage !== 'none' && cs.backgroundImage.indexOf('url(') > -1) { return true; }
@@ -435,9 +819,9 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
             var t = document.querySelector('h1');
             return WA_SALUDO + 'Quería consultar por: ' + (t ? t.textContent.trim() : 'un producto') + ' (' + location.href + ')';
         }
-        if (b.contains('template-category')) { return WA_SALUDO + 'Quería consultar por los productos de esta categoría.'; }
+        if (b.contains('template-category')) { return WA_SALUDO + 'Quería consultar por los productos de la categoría "' + (function(){var h=document.querySelector('h1');return (h&&h.textContent.trim())||document.title.split(/[–|-]/)[0].trim();})() + '".'; }
         if (b.contains('template-cart')) { return WA_SALUDO + 'Tengo una consulta con mi pedido.'; }
-        return WA_SALUDO + 'Quería hacerles una consulta.';
+        return WA_SALUDO + (location.pathname==='/'?'Quería hacerles una consulta.':'Quería hacerles una consulta sobre: ' + document.title.split(/[–|]/)[0].trim() + '.');
     }
 
     // Lo que dice el globo según la página. titulo + texto: el mensaje de Panthera · envio: lo que queda escrito en WhatsApp
@@ -813,20 +1197,18 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
        - Carrusel infinito que avanza solo (se frena con el mouse encima o fuera de pantalla). Con pocos productos
          se repiten (hoy 3 × 3 = 9, a pedido) para que la vuelta no se corte. */
     var MV_SELLO = 'Más vendido ★';
-    /* Reseñas DE MUESTRA, como las de BS23 (pedido del cliente, para mostrar el diseño): pocas, de 0 a 10 por
-       producto; con 0 no hay renglón de estrellas. Cada producto tiene siempre la misma cantidad (sale de su número).
-       ⚠️ SOLO en el preview local (localhost): en la tienda real no aparecen, porque serían opiniones que no existen.
-       Si Panthera instala una app de reseñas, acá se conectan las reales. */
-    var MV_MUESTRA = /^(localhost|127\.0\.0\.1)$|\.cloudshell\.dev$/.test(location.hostname);
+    /* Reseñas DE MUESTRA, como las de BS23 (pedido del cliente, para mostrar el diseño): pocas, de 0 a 8 por producto
+       (2026-11-30: eran hasta 10); con 0 no hay renglón de estrellas. Dónde se ven lo decide PNT_RESENAS (arriba de todo) y
+       cuántas, de cuándo y con qué estrellas, window.PNT_RES (ídem). Si Panthera instala una app de reseñas, acá se conectan las reales. */
+    var MV_MUESTRA = window.PNT_RES_MUESTRA;   // las de muestra: con 1 solo en local, con 2 también en la tienda (ver PNT_RESENAS, arriba de todo)
     function mvResenas(item) {
         if (!MV_MUESTRA) { return null; }
-        var idp = parseInt(item.getAttribute('data-product-id'), 10) || 0;
-        var n = idp % 11;
-        if (!n || idp % 5 === 0) { return null; }   // algunos sin reseñas (pedido 2026-11-10): los ids que terminan en 0 o 5
-        // Promedio de muestra entre 4,2 y 5,0 (no todos con 5 estrellas; pedido 2026-11-10): sale del id del producto,
-        // así cada uno conserva el suyo. La última estrella se llena en proporción (4,6 = 4 y 6/10).
-        var id = parseInt(item.getAttribute('data-product-id'), 10) || 0;
-        var prom = 4.2 + (((id * 7) + 3) % 9) / 10;
+        // (2026-11-30) Cantidad y promedio salen de window.PNT_RES (arriba de todo), la misma cuenta que arma las reseñas de la ficha: el
+        // promedio es el de sus estrellas (entre 4,2 y 5,0; pedido 2026-11-10) y un producto recién subido todavía no tiene. Algunos no
+        // tienen nunca (pedido 2026-11-10: los que terminan en 0 o 5). La última estrella se llena en proporción (4,6 = 4 y 6/10).
+        var dat = window.PNT_RES.resumen(parseInt(item.getAttribute('data-product-id'), 10) || 0);
+        if (!dat) { return null; }
+        var prom = dat.prom, n = dat.total;
         var r = mvNodo('span', 'pnt-mv-estrellas');
         r.setAttribute('aria-hidden', 'true');
         var base = mvNodo('span', 'pnt-mv-stars', '★★★★★');
@@ -1176,7 +1558,8 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
             portada.href = PNT_OFERTAS.url;      // (2026-11-16) la categoría Ofertas (antes el "Ver todos" de Lima)
             portada.appendChild(mvNodo('span', 'pnt-mv-portada-ojo', 'Ofertas'));
             var gr = mvNodo('b', 'pnt-mv-portada-tit');
-            gr.innerHTML = 'Hasta<br>−' + (max || 20) + '%';
+            // (2026-12-01) Navidad: la promoción (antes "Hasta −50%", el máximo entre los productos y OFERTAS_HASTA)
+            gr.innerHTML = PNT_PROMO.grande + '<small class="pnt-mv-portada-sub">' + PNT_PROMO.bajada + '</small>';
             portada.appendChild(gr);
             var btn = mvNodo('span', 'pnt-mv-portada-btn', 'Ver todas');
             btn.insertAdjacentHTML('beforeend', MV_FLECHA_EXT);
@@ -1814,34 +2197,58 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
        de la misma carpeta de este script. El video espera al póster y solo se reproduce mientras se ve. */
     function heroVideo() {
         var seccion = document.querySelector('.section-slider-home');
-        if (!seccion || !document.body.classList.contains('template-home') || seccion.querySelector('.pnt-hero-v')) { return; }
-        var sc = document.querySelector('script[src*="panthera/marca"]');
-        if (!sc) { return; }
-        var base = sc.src.replace(/marca\.js.*$/, '') + 'hero/';
-        var caja = document.createElement('div');
-        caja.className = 'pnt-hero-v';
-        // (2026-11-14) En celular va una versión de 960×540 (~1 MB): el cartel se ve en una caja de ~450 px de ancho y decodificar el
-        // 1920×1080 (3 MB) cada cuadro era de lo más pesado de la página
+        if (!seccion || !document.body.classList.contains('template-home')) { return; }
+        // (2026-11-18, "el video del hero tarda demasiado, sobre todo en mobile") el video lo arma un <script> chico al principio de la
+        // sección (snipplets/home/home-section-switch.tpl): así el navegador lo pide y lo arranca mientras todavía lee la página. Este
+        // código corre recién con la página entera leída (en un celular con 4G, a los ~9 s) y con eso el video arrancaba a los ~13 s.
+        // Acá se usa esa caja (data-pnt-temprano) y se le suma el resto; si no está (la vista previa no usa los .tpl), se arma como antes.
+        var caja = seccion.querySelector('.pnt-hero-v');
+        if (caja && caja.__pnt) { return; }
         var movilHero = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
-        // (2026-11-15, pedido del usuario) en celular va OTRO video, vertical (el de Kling con aritos, collar, pulsera y anillos, 720×1200 sin la marca
-        // de agua ni el audio, ~1 MB) con su propio póster
-        caja.innerHTML = '<video muted loop playsinline preload="auto" poster="' + base + (movilHero ? 'video-hero-m.webp' : 'video-hero.webp') + '" aria-hidden="true">'
-            + '<source src="' + base + (movilHero ? 'video-hero-m.mp4' : 'video-hero.mp4') + '" type="video/mp4"></video>';
-        // Cartel del 5.º aniversario (pedido 2026-11-12): tarjeta de vidrio translúcida semiblanca, abajo a la izquierda del hero
-        // (reemplaza al sello dorado giratorio, que no gustó). Para sacarlo, borrar este bloque.
-        var cartel = document.createElement('div');
-        cartel.className = 'pnt-hero-cartel';
-        // Diseño 20 del artefacto "Cartel de vidrio 5.º aniversario" (elegido 2026-11-12) con el botón rosa "Ofertas", sin flecha:
-        // baja a "No los dejes escapar" (las ofertas del inicio; la tienda no tiene una categoría de ofertas).
-        // (2026-11-12) el 5 va una sola vez (el grande): el título dice solo "aniversario"; y la cinta rosa "Hasta 50% off" en la esquina, como en el artefacto
-        cartel.innerHTML = '<span class="pnt-hero-cartel-cinta" aria-hidden="true">Hasta <b>50%</b> off</span>'
-            + '<span class="pnt-hero-cartel-n" aria-hidden="true">5<em>años</em></span>'
-            + '<span class="pnt-hero-cartel-t"><small>Panthera</small><b>Aniversario</b><i>Gracias por estos cinco años</i>'
-            + '<span class="pnt-hero-cartel-of"><span class="pnt-hero-cartel-btncaja"><a class="pnt-hero-cartel-btn" href="/todos-los-productos/?sort_by=created-descending">Ver ofertas</a></span>'   // (2026-11-17) pedido: "Ver ofertas" lleva a Todos los productos
-            // "Hasta 50% off" rediseñado (pedido 2026-11-12): dos renglones, "HASTA" chiquito arriba y "50% OFF" grande, con una línea fina que lo separa del botón
-            + '</span></span>';   // (2026-11-12) el "Hasta 50% off" de al lado del botón se pasó a la cinta de la esquina
-        // (2026-11-12) "Ofertas" lleva a la página de Ofertas (sección "Página de Ofertas" al final de este archivo), ya no baja al carrusel
-        caja.appendChild(cartel);
+        var sc = document.querySelector('script[src*="panthera/marca"]');
+        var base = sc ? sc.src.replace(/marca\.js.*$/, '') + 'hero/' : '';
+        // (2026-12-01, pedido: "la última foto que tengo en descargas como hero section, tanto en desktop como en mobile, quitar el video
+        // momentáneamente") Navidad: el hero es una FOTO. En la tienda la pone el script temprano (home-section-switch.tpl); acá se arma
+        // si no está (la vista previa trae el script publicado, con el video: se cambia por la foto). Para volver al video: HERO_FOTO = ''
+        // (y foto = '' en el script temprano).
+        var HERO_FOTO = 'navidad.webp';
+        if (!caja) {
+            if (!sc) { return; }
+            caja = document.createElement('div');
+            caja.className = 'pnt-hero-v';
+            // (2026-11-14) En celular va una versión más liviana; (2026-11-15, pedido del usuario) vertical (el de Kling con aritos, collar,
+            // pulsera y anillos, 720×1200 sin la marca de agua ni el audio, ~1 MB) con su propio póster
+            if (!HERO_FOTO) {
+                caja.innerHTML = '<video muted loop playsinline preload="auto" poster="' + base + (movilHero ? 'video-hero-m.webp' : 'video-hero.webp') + '" aria-hidden="true"></video>';
+                caja.querySelector('video').src = base + (movilHero ? 'video-hero-m.mp4' : 'video-hero.mp4');
+            }
+        }
+        if (HERO_FOTO && base && !caja.querySelector('.pnt-hero-foto-img')) {
+            var viejo = caja.querySelector('video');
+            if (viejo) { viejo.pause(); viejo.removeAttribute('src'); try { viejo.load(); } catch (e) { /* nada */ } viejo.parentNode.removeChild(viejo); }
+            var foto = document.createElement('img');
+            foto.className = 'pnt-hero-foto-img';
+            foto.alt = '';
+            foto.decoding = 'async';
+            foto.setAttribute('aria-hidden', 'true');
+            foto.setAttribute('fetchpriority', 'high');
+            foto.src = base + HERO_FOTO;
+            caja.insertBefore(foto, caja.firstChild);
+        }
+        if (HERO_FOTO) {
+            document.documentElement.classList.add('pnt-hero-foto');
+            // los armadores 3D esperan a que el hero esté andando (antes: el video) para armarse sin pelearle el procesador
+            var fotoHero = caja.querySelector('.pnt-hero-foto-img');
+            var heroListo = function () { document.documentElement.classList.add('pnt-hero-andando'); };
+            if (!fotoHero || fotoHero.complete) { heroListo(); } else { fotoHero.addEventListener('load', heroListo); fotoHero.addEventListener('error', heroListo); }
+        }
+        caja.__pnt = true;
+        // Cartel del hero. (2026-11-26, campaña "50 % OFF") Viene ESCRITO en la página (snipplets/panthera/hero-oferta.tpl, incluido en
+        // home-section-switch.tpl) y el script temprano del hero ya lo metió en la caja; en la vista previa (que no usa ese .tpl) lo pone
+        // tienda-local.mjs al principio de la sección y se mete acá. Antes este código armaba el cartel del 5.º aniversario: está comentado
+        // en hero-oferta.tpl, para volver a él.
+        var cartel = seccion.querySelector('.pnt-hero-cartel');
+        if (cartel && cartel.parentNode !== caja) { caja.appendChild(cartel); }
         var oscuro = document.createElement('div');
         oscuro.className = 'pnt-hero-oscuro';
         oscuro.setAttribute('aria-hidden', 'true');
@@ -1866,7 +2273,8 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
             if ((p >= 0.98) !== tapado) {
                 tapado = p >= 0.98; caja.classList.toggle('pnt-hero-tapado', tapado);   // tapado por la página: el cartel deja de flotar
                 // (2026-11-15) y el video se frena: como el hero es sticky, para el IntersectionObserver siempre "se ve" y seguía andando detrás de toda la página
-                if (tapado) { vid.pause(); } else if (v) { actualizaVideo(); }
+                // (2026-12-01) con la foto de Navidad no hay video
+                if (vid) { if (tapado) { vid.pause(); } else if (v) { actualizaVideo(); } }
             }
             // el cartel del aniversario sube un poco al scrollear, más rápido que el video (parallax, pedido 2026-11-12).
             // Va en "translate" (no en "transform") para no pisar la animación de flotar.
@@ -1888,7 +2296,8 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
             seccion.style.position = posAntes;
             var h = Math.min(caja.clientWidth * 9 / 16, window.innerHeight - arriba);
             // Nunca más baja que la tarjeta del aniversario + la navbar (120 px) + aire: en ventanas bajas la tarjeta se montaba sobre la navbar (2026-11-12)
-            var minimo = cartel ? cartel.offsetHeight + 190 : 320;
+            // (2026-11-26) +225 (era +190): el cartel de la campaña es más alto y en tablet (768 px) quedaba pegado al menú
+            var minimo = cartel ? cartel.offsetHeight + 225 : 320;
             caja.style.height = Math.max(320, minimo, Math.round(h)) + 'px';
             // (2026-11-15, como BS23) en ventanas más bajas que el hero, el hero se pega un poco más arriba: así se ve entero (con el cartel) antes de que lo tapen.
             // En celular no: su alto es a propósito más alto que la pantalla (la barra de Safari) y el cartel ya está ubicado para eso.
@@ -1900,10 +2309,19 @@ var PNT_OFERTAS = window.PNT_OFERTAS = {
         window.addEventListener('resize', ajustaAlto);
         window.addEventListener('load', ajustaAlto);
         var v = caja.querySelector('video');
+        if (!v) { return; }      // (2026-12-01) Navidad: foto en vez de video (HERO_FOTO): lo que sigue es solo para el video
         v.muted = true;
-        v.defaultPlaybackRate = 1.06;
-        v.playbackRate = 1.06;
-        v.addEventListener('loadedmetadata', function () { v.playbackRate = 1.06; });
+        // (2026-11-18) velocidad: compu 0,954 ("un 10 % más lento"); celular 1,1 (pedido: "en el hero de mobile a máxima calidad y en 1.1 de velocidad").
+        // También la pone el script temprano de home-section-switch.tpl.
+        var VEL = 0.811;      // (2026-11-18) "bajale un 15 % la velocidad": 0,954 → 0,811 (compu y celular; antes: "volvé al video que había antes", celular con video-hero-m)
+        // (2026-11-26) "en desktop se ve demasiado lento" → "aceleralo un 10 %": compu 0,811 → 0,892; celular sigue en 0,811 (mismo corte que el script temprano)
+        if (!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches)) { VEL = 0.892; }
+        v.defaultPlaybackRate = VEL;
+        v.playbackRate = VEL;
+        v.addEventListener('loadedmetadata', function () { v.playbackRate = VEL; });
+        // (2026-11-18, "el video del hero tarda demasiado, sobre todo en mobile") avisa cuando ya anda: el armado temprano de los 3D
+        // (secciones.js, PNT_3D.temprano) espera a esto para no pelearle el procesador al video justo cuando tiene que arrancar
+        v.addEventListener('playing', function () { document.documentElement.classList.add('pnt-hero-andando'); }, { once: true });
         // El video NO arranca hasta que termina la intro cinematográfica (pedido 2026-11-12): mientras el velo #pnt-intro está
         // en pantalla queda quieto en el póster; arranca cuando el velo se va (marca.js lo quita al terminar su fundido).
         // Arranca justo cuando la intro termina su parte cinematográfica y el velo empieza a aclararse (clase is-saliendo): así
@@ -2426,39 +2844,10 @@ document.addEventListener('click', function (e) {
     'use strict';
     if (!document.body.classList.contains('template-product') || (window.self !== window.top)) { return; }
 
-    var MUESTRA = /^(localhost|127\.0\.0\.1)$|\.cloudshell\.dev$/.test(location.hostname);
-    // Reseñas DE MUESTRA (solo en localhost, ver MUESTRA): escritas como las escribe la gente acá, en rioplatense, con largos y tonos
-    // distintos (pedido 2026-11-12: "más reales, en español rioplatense"). En la tienda real se muestran las reseñas de verdad.
-    var TEXTOS = [
-        [5, 'Me encantó!! Es más linda en persona que en las fotos. Ya la estoy usando todos los días'],
-        [5, 'Se la regalé a mi novia para el aniversario y quedó chocha. Vino en una cajita re linda, no hizo falta envolverla.'],
-        [4, 'Muy linda, buena calidad. Le saco una estrella porque el envío tardó un par de días más de lo que decía, pero llegó perfecta.'],
-        [5, 'Es la segunda vez que les compro y nada que decir. Súper atentos por WhatsApp, me ayudaron a elegir el talle.'],
-        [5, 'Hermosaaa 😍'],
-        [5, 'La compré en el local del shopping y después volví por otra. Las chicas re buena onda.'],
-        [5, 'Tenía miedo de que fuera chiquita pero es justo como en la foto. La uso con las otras y queda divina.'],
-        [4, 'Linda y prolija. Yo la hubiese querido un toque más grande, pero eso es gusto mío. La recomiendo igual.'],
-        [5, 'Pagué con transferencia, con el descuento sale re bien. Me llegó a Monte Hermoso en 3 días.'],
-        [5, 'Me la regalaron para mi cumple y no me la saco más. Ya le pasé la página a todas mis amigas jaja'],
-        [5, 'Re conforme con la compra. Bien empaquetado, con la bolsita para guardarla y una notita escrita a mano 💕'],
-        [5, 'excelente calidad, ni se nota que la uso hace meses. la limpio con el paño como dicen y queda como nueva'],
-        [4, 'Muy bonita. Al principio no me convencía el tamaño pero ya me acostumbré y me encanta.'],
-        [5, 'Compré para mí y para mi hermana, las dos re contentas. Llegó todo bien y rápido a Bahía.'],
-        [5, 'Divina, tal cual la foto. Me respondieron todas las dudas al toque antes de comprar.'],
-        [5, 'Ya perdí la cuenta de cuántas cosas les compré 🙈 nunca me fallaron.'],
-        [5, 'La quería hace un montón y la agarré en oferta. Lo mejor que hice, brilla un montón.'],
-        [4, 'Está buenísima, solo que el cierre al principio cuesta un poco. Después le agarrás la mano.'],
-        [5, 'Primera compra online y re bien. Tenía mis dudas pero me llegó todo perfecto y con seguimiento.'],
-        [5, 'Un regalo hermoso para el día de la madre. Mi vieja la usa todos los días.'],
-        [5, 'muy linda y delicada, combina con todo'],
-        [5, 'Me la probé en el local y me la llevé puesta. Ahora quiero los aritos que hacen juego jaja'],
-        [5, 'Calidad 10/10. Tengo piel sensible y no me hizo nada.'],
-        [4, 'Muy linda! Tardaron un poquito en contestarme el mensaje pero después súper bien todo.']
-    ];
-    var NOMBRES = ['Cami R.', 'Sofía M.', 'Agus', 'Flor B.', 'Lu Pereyra', 'Valen G.', 'Meli', 'Juli A.', 'Cande', 'Pau S.', 'Mica', 'Rochi',
-                   'Brenda', 'Antonella F.', 'Gime', 'Lucía C.', 'Nati', 'Maru', 'Jose', 'Carla D.'];
-    var CUANDO = ['hace 3 días', 'hace 5 días', 'hace 1 semana', 'hace 2 semanas', 'hace 3 semanas', 'hace 1 mes', 'hace 2 meses', 'hace 3 meses'];
-    function hash(t) { var h = 7; for (var i = 0; i < t.length; i++) { h = (h * 31 + t.charCodeAt(i)) >>> 0; } return h; }
+    var MUESTRA = window.PNT_RES_MUESTRA;   // ídem MV_MUESTRA
+    // Reseñas DE MUESTRA: escritas como las escribe la gente acá, en rioplatense, con largos y tonos distintos (pedido 2026-11-12: "más
+    // reales, en español rioplatense"). Desde el 2026-11-30 los textos, cuántas y de cuándo salen de window.PNT_RES (arriba de todo), según
+    // lo que es el producto: categorías de la tienda, nombre, descripción y talles.
     function nodo(tag, clase, texto) { var e = document.createElement(tag); if (clase) { e.className = clase; } if (texto != null) { e.textContent = texto; } return e; }
     function estrellas(n) { var s = ''; for (var e = 1; e <= 5; e++) { s += '<i' + (e > n ? ' class="pnt-res-vacia"' : '') + '>★</i>'; } return s; }
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -2466,22 +2855,32 @@ document.addEventListener('click', function (e) {
     var ficha = document.getElementById('single-product');
     var nombreProd = (document.querySelector('.js-product-name') || {}).textContent || 'Panthera';
     nombreProd = nombreProd.replace(/\s+/g, ' ').trim();
-    var semilla = hash((ficha && ficha.getAttribute('data-store') || '') + nombreProd);
+    // Lo que hace falta para saber qué es el producto, leído antes de que se rearme la descripción
+    var descProd = ((document.getElementById('product-description') || {}).textContent || '').replace(/\s+/g, ' ');
+    function categoriasProd() {
+        // las categorías vienen en el estado que la tienda escribe en un <script>; la primera lista es la del producto de la ficha (ver EN_OFERTAS)
+        for (var i = 0; i < document.scripts.length; i++) {
+            var m = /"categories":\s*(\[[^\]]*\])/.exec(document.scripts[i].textContent || '');
+            if (m) { try { return JSON.parse(m[1]).map(function (c) { return c && c.id; }); } catch (e) { return []; } }
+        }
+        return [];
+    }
+    function opcionesProd() {
+        try { return JSON.parse((ficha && ficha.getAttribute('data-variants')) || '[]').map(function (v) { return [v.option0, v.option1, v.option2].join(' '); }); } catch (e) { return []; }
+    }
 
     /* ── Reseñas ── */
     function resenasDeMuestra() {
         if (!MUESTRA || document.querySelector('.pnt-res')) { return null; }
-        // (2026-11-17, pedido: "si no tiene reseña, en el detalle del producto que no tenga reseñas") misma regla que las tarjetas
-        // (mvResenas): los ids con resto 0 de 11 o que terminan en 0/5 no tienen; los demás, tantas como dice su tarjeta.
-        var idp = parseInt(((document.querySelector('[data-store^="product-info-"]') || {}).getAttribute ? document.querySelector('[data-store^="product-info-"]').getAttribute('data-store') : '').replace(/\D+/g, ''), 10) || 0;
-        var cuantas = idp % 11;
-        if (!idp || !cuantas || idp % 5 === 0) { return null; }
-        var ini = semilla % TEXTOS.length, items = '';
-        for (var k = 0; k < cuantas; k++) {
-            var t = TEXTOS[(ini + k * 5) % TEXTOS.length];
-            var nom = NOMBRES[(semilla + k * 3) % NOMBRES.length];
-            items += '<li class="pnt-res-item" data-estrellas="' + t[0] + '"><div class="pnt-res-cuerpo"><span class="pnt-res-estrellas" aria-label="' + t[0] + ' de 5 estrellas">' + estrellas(t[0]) + '</span><p class="pnt-res-texto">' + esc(t[1]) + '</p><p class="pnt-res-autor">' + esc(nom) + ' · ' + esc(nombreProd) + ' · ' + CUANDO[Math.min(CUANDO.length - 1, (semilla % 3) + k)] + '</p></div></li>';
-        }
+        // (2026-11-17, pedido: "si no tiene reseña, en el detalle del producto que no tenga reseñas") las mismas que cuenta su tarjeta (mvResenas)
+        var pi = document.querySelector('[data-store^="product-info-"]');
+        var idp = parseInt(((pi && pi.getAttribute('data-store')) || '').replace(/\D+/g, ''), 10) || 0;
+        var perfil = window.PNT_RES.perfil({ nombre: nombreProd, cats: categoriasProd(), desc: descProd, opciones: opcionesProd() });
+        var lista = window.PNT_RES.resenas(idp, perfil), items = '';
+        if (!lista.length) { return null; }
+        lista.forEach(function (r) {
+            items += '<li class="pnt-res-item" data-estrellas="' + r.estrellas + '"><div class="pnt-res-cuerpo"><span class="pnt-res-estrellas" aria-label="' + r.estrellas + ' de 5 estrellas">' + estrellas(r.estrellas) + '</span><p class="pnt-res-texto">' + esc(r.texto) + '</p><p class="pnt-res-autor">' + esc(r.nombre) + ' · ' + esc(nombreProd) + ' · ' + esc(r.cuando) + '</p></div></li>';
+        });
         var sec = nodo('section', 'pnt-res pnt-res-muestra');
         sec.setAttribute('aria-label', 'Lo que dicen nuestros clientes');
         sec.innerHTML = '<div class="pnt-res-cab"><h2 class="pnt-res-titulo">Lo que dicen nuestros clientes</h2><p class="pnt-res-promedio" hidden></p></div><div class="pnt-res-ventana"><ul class="pnt-res-pista">' + items + '</ul></div>';
@@ -2491,19 +2890,20 @@ document.addEventListener('click', function (e) {
         return sec;
     }
     function armarResenas() {
+        // Interruptor (PNT_RESENAS): si en esta página no van reseñas, se saca también la franja real del panel
+        if (!window.PNT_RES_SI) { [].forEach.call(document.querySelectorAll('.pnt-res'), function (s) { s.remove(); }); return null; }
         var sec = document.querySelector('.pnt-res') || resenasDeMuestra();
         if (!sec || sec.getAttribute('data-listo')) { return null; }
         sec.setAttribute('data-listo', '1');
         sec.id = 'resenas';
         var items = [].slice.call(sec.querySelectorAll('.pnt-res-item'));
+        // (2026-11-30, pedido: "si hay menos reseñas, adaptá el contenido y el tamaño a la pantalla") con pocas, las tarjetas se reparten el
+        // ancho en vez de dejar lugares vacíos (marca.css, "Pocas reseñas")
+        sec.setAttribute('data-cant', items.length > 3 ? 'muchas' : String(items.length));
+        // Promedio de las estrellas que se ven. En las de muestra es el mismo que dice su tarjeta (pedido 2026-11-17: "el mismo puntaje y
+        // cantidad de reseñas que en la tarjeta"): las dos cuentas salen de window.PNT_RES
         var notas = items.map(function (li) { return parseFloat(li.getAttribute('data-estrellas')); }).filter(function (n) { return n > 0; });
         var prom = notas.length ? notas.reduce(function (a, b) { return a + b; }, 0) / notas.length : 0;
-        // (2026-11-17, pedido: "el mismo puntaje y cantidad de reseñas que en la tarjeta") en las de muestra el promedio es el de la tarjeta (mvResenas)
-        if (sec.classList.contains('pnt-res-muestra')) {
-            var pi = document.querySelector('[data-store^="product-info-"]');
-            var idm = parseInt(((pi && pi.getAttribute('data-store')) || '').replace(/\D+/g, ''), 10) || 0;
-            if (idm) { prom = 4.2 + (((idm * 7) + 3) % 9) / 10; }
-        }
         var pr = sec.querySelector('.pnt-res-promedio');
         if (pr && notas.length) {
             // (2026-11-12) estrellas con el promedio parcial + número fino + cantidad, como bajada del título
@@ -3044,7 +3444,18 @@ function siguienteDe(fila) {
         if (!items) { return; }
         var max = 0, transf = 0;
         items.forEach(function (it) { var d = datosDe(it); max = Math.max(max, d.pct); transf = Math.max(transf, d.transf); });
-        banda.querySelector('.pnt-sale-dato').innerHTML = (max ? '<b>Hasta ' + max + '% off</b>' : '') + (transf ? '<span>+' + transf + '% extra en transferencia</span>' : '');
+        // (2026-11-26, campaña "50 % OFF") Si el 50 viene de OFERTAS_HASTA, ese 50 ya incluye la transferencia: dice solo "Hasta 50% off"
+        // (con "+10 % extra en transferencia" al lado se leía como 60 %; el usuario quiere el 50 % directo, sin aclaraciones).
+        // (2026-12-01) Navidad: "3x2 en todos los productos" y "20% OFF en efectivo o transferencia" (PNT_PROMO). Antes: "Hasta X% off" y
+        // "+X% extra en transferencia", calculados de los productos (max y transf, que quedan para volver a eso).
+        if (window.PNT_PROMO) {
+            banda.querySelector('.pnt-sale-dato').innerHTML = '<b>' + PNT_PROMO.grande + ' ' + PNT_PROMO.bajada + '</b><span>' + PNT_PROMO.extra + '</span>';
+            return;
+        }
+        var sinExtra = max < OFERTAS_HASTA;
+        max = Math.max(max, OFERTAS_HASTA);
+        banda.querySelector('.pnt-sale-dato').innerHTML = (max ? '<b>Hasta ' + max + '% off</b>' : '') +
+            (transf && !sinExtra ? '<span>+' + transf + '% extra en transferencia</span>' : '');
     }
 
     function arrancar() { menu(); pagina(); setTimeout(menu, 1000); }
