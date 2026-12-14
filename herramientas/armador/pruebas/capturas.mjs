@@ -19,7 +19,7 @@ if (solo.includes('d') || solo.includes('v') || solo.includes('8')) {
   await espera(3000); await irASeccion(page); await esperaListo(page, 5200);
   if (solo.includes('d')) log.push(['d-ejemplo', await capturaEscenario(page, path.join(DIR, 'd-ejemplo.png'))]);
   if (solo.includes('v')) {
-    for (const b of BASES.slice(1).concat(['silv'])) {
+    for (const b of BASES.slice(1).concat([BASES[0]])) {
       await clicBase(page, b); await espera(1350);
       await capturaEscenario(page, path.join(DIR, 'd-vit-' + b + '.png'));
       await espera(3200);

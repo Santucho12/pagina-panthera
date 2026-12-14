@@ -193,7 +193,7 @@ window.PNT_A3_ESCENA = function (THREE, X) {
   var RAD = 0.062, RADobj = 0.062;
   /* uContactos: la cadena se oscurece suave donde entra a cada pieza (sombra de contacto). La cadena NUNCA se deforma: se probó
      hundirla hacia atrás en los agujeros (2026-11-11) y con varios charms la pulsera se veía abollada; quedó un aro perfecto. */
-  var U = { uR: { value: R0 }, uRad: { value: RAD }, uIntro: { value: 0 }, uPaso: { value: 0.05 }, uSnake: { value: 1 }, uHuecos: { value: [] }, uNHuecos: { value: 0 },
+  var U = { uR: { value: R0 }, uRad: { value: RAD }, uIntro: { value: 0 }, uPaso: { value: 0.05 }, uSnake: { value: 1 }, uTorza: { value: 0 }, uHuecos: { value: [] }, uNHuecos: { value: 0 },
     uContactos: { value: [] }, uNContactos: { value: 0 } };
   for (var hi = 0; hi < 16; hi++) { U.uHuecos.value.push(new THREE.Vector2(-1, -1)); U.uContactos.value.push(new THREE.Vector4()); }
   var VERT_PARS = 'attribute vec2 aCirc;\nuniform float uR;\nuniform float uRad;\nuniform float uIntro;\nuniform vec2 uHuecos[16];\nuniform int uNHuecos;\n' +
@@ -234,6 +234,21 @@ window.PNT_A3_ESCENA = function (THREE, X) {
     '  normal = normalize(normal - gdir * (bomba * 0.55 - escalon * 1.4) * filtro);',
     '  diffuseColor.rgb *= (1.0 - 0.72 * escalon * filtro) * (1.0 - 0.13 * uSnake * (1.0 - filtro));',
     '  roughnessFactor = min(1.0, roughnessFactor + 0.05 * uSnake * (1.0 - filtro));',
+    '}',
+    // (2026-12-07) la "torzada" (Flex Crystal, Heart cristales y Minnie torzadas): tres hebras en espiral con un surco oscuro entre una y
+    // otra; una de cada dos, apenas mate (en las fotos las hebras alternan pulidas y texturadas). Paso de la vuelta: 0,46 (unas 4 veces el
+    // grosor). Como la snake, se apaga cuando las hebras miden pocos píxeles.
+    'if (uTorza > 0.5) {',
+    '  float hilos = 3.0, pasoT = 0.46;',
+    '  float pT = hilos * (vCirc.x / pasoT - vCirc.y / 6.2831853);',
+    '  float filT = 1.0 - smoothstep(0.25, 0.5, fwidth(pT));',
+    '  float fT = fract(pT), lomoT = sin(3.14159 * fT);',
+    '  vec3 tT = normalize(tbn[0]), tB = normalize(tbn[1]);',
+    '  vec3 gT = normalize(tT * (hilos / pasoT) - tB * (hilos / (6.2831853 * max(uRad, 0.001))));',
+    '  normal = normalize(normal - gT * cos(3.14159 * fT) * 0.85 * filT);',
+    '  diffuseColor.rgb *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, 0.22, lomoT)) * filT;',
+    '  float alterna = step(0.5, fract(floor(pT) * 0.5));',
+    '  roughnessFactor = mix(roughnessFactor, 0.34, alterna * filT);',
     '}'
   ].join('\n');
   function geoCadena(nL, nR) {
@@ -259,7 +274,7 @@ window.PNT_A3_ESCENA = function (THREE, X) {
     sh.vertexShader = VERT_PARS + 'varying vec2 vCirc;\n' + sh.vertexShader
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(sin(aCirc.x) * cos(aCirc.y), sin(aCirc.y), cos(aCirc.x) * cos(aCirc.y));')
       .replace('#include <begin_vertex>', VERT_POS + 'vCirc = vec2(cTh * uR, cPh);');
-    sh.fragmentShader = 'uniform float uPaso;\nuniform float uSnake;\nuniform float uRad;\nuniform vec4 uContactos[16];\nuniform int uNContactos;\nvarying vec2 vCirc;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform float uPaso;\nuniform float uSnake;\nuniform float uTorza;\nuniform float uRad;\nuniform vec4 uContactos[16];\nuniform int uNContactos;\nvarying vec2 vCirc;\n' + sh.fragmentShader
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_SNAKE)
       .replace('#include <opaque_fragment>', FRAG_CONTACTO + '\n#include <opaque_fragment>');
   };
@@ -701,7 +716,262 @@ window.PNT_A3_ESCENA = function (THREE, X) {
     var boton = new THREE.Mesh(new THREE.SphereGeometry(0.016, 24, 16), plata); boton.position.z = 0.112; boton.scale.set(1, 1, 0.7); gq.add(boton);
     return gq;
   }
+  /* ═════════ Seis pulseras más (2026-12-03): Silver Flex, Hojita crystal and rose, Flores white, Cierre Star, STARS y Luna ═════════
+     Comparadas con sus fotos (herramientas/armador/referencias/flex, hoja, flow, star, tbar y luna). */
+  var oroRosa = new THREE.MeshPhysicalMaterial({ color: 0xE7B39E, metalness: 1, roughness: 0.14, roughnessMap: ruido });
+  var esmalteBlanco = new THREE.MeshPhysicalMaterial({ color: 0xFBFAF7, metalness: 0.05, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.05 });
+  function estrellaForma(rExt, rInt) {      // estrella de 5 puntas, con una punta hacia arriba
+    var s = new THREE.Shape();
+    for (var i = 0; i < 10; i++) { var a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? rInt : rExt; if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    s.closePath(); return s;
+  }
+  function barrilRedondo(mat, largo, radio) {   // el barril de las "moments" con el cuerpo abombado (casi una bolita), con sus dos aros
+    var gq = new THREE.Group(), l = largo / 2, r = radio;
+    var geo = lathe([[0, -l], [r * 0.5, -l], [r * 0.78, -l * 0.93], [r * 0.93, -l * 0.74], [r, -l * 0.4], [r, l * 0.4], [r * 0.93, l * 0.74], [r * 0.78, l * 0.93], [r * 0.5, l], [0, l]], 72).rotateZ(-Math.PI / 2);
+    gq.add(new THREE.Mesh(geo, mat || plata));
+    [-l - 0.006, l + 0.006].forEach(function (xx) { var a = new THREE.Mesh(new THREE.TorusGeometry(r * 0.56, 0.012, 14, 48), plata); a.rotation.y = Math.PI / 2; a.position.x = xx; gq.add(a); });
+    gq.userData.l = l; gq.userData.r = r;
+    return gq;
+  }
+  function sobreBarril(l, r, x, ang) {        // un punto de la superficie del barril abombado (x a lo largo, ang alrededor; 0 = la cara)
+    var s = Math.abs(x) / l, rr = s < 0.4 ? r : r * (1 - 0.6 * Math.pow((s - 0.4) / 0.6, 1.6));
+    return { p: new THREE.Vector3(x, Math.sin(ang) * rr, Math.cos(ang) * rr), n: new THREE.Vector3(0, Math.sin(ang), Math.cos(ang)) };
+  }
+  function colgante(pieza, x, y, largo, mat, giro) {   // una pieza que cuelga de un arito, debajo del cierre
+    var g = new THREE.Group(), a = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.0055, 10, 32), mat || plata);
+    a.rotation.y = Math.PI / 2; a.position.y = -0.018; g.add(a);
+    pieza.position.y = -0.034 - largo / 2; g.add(pieza);
+    g.position.set(x, y, 0.012); g.rotation.z = giro || 0;
+    return g;
+  }
+  function relieveDe(dibuja, n) { var c = lienzo(n || 512), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); dibuja(g, c.width); var t = new THREE.CanvasTexture(c); t.anisotropy = ANISO; return t; }
+  function hojaForma(l, w) {
+    var s = new THREE.Shape(); s.moveTo(0, l / 2);
+    s.bezierCurveTo(w * 0.95, l * 0.28, w * 0.8, -l * 0.28, 0, -l / 2); s.bezierCurveTo(-w * 0.8, -l * 0.28, -w * 0.95, l * 0.28, 0, l / 2);
+    return s;
+  }
+  function hoja(mat, l, w, nervios) {        // hoja abombada con sus nervaduras grabadas (relieve)
+    var geo = uvPlano(new THREE.ExtrudeGeometry(hojaForma(l, w), { depth: 0.008, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 4, curveSegments: 40 }));
+    var rel = relieveDe(function (g, n) {
+      g.strokeStyle = '#555'; g.lineCap = 'round'; g.lineWidth = n * 0.03; g.beginPath(); g.moveTo(n / 2, n * 0.06); g.lineTo(n / 2, n * 0.96); g.stroke();
+      g.lineWidth = n * 0.018;
+      for (var i = 0; i < nervios; i++) { var y = n * (0.24 + i * 0.62 / nervios); [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(n / 2, y + n * 0.1); g.quadraticCurveTo(n / 2 + s * n * 0.2, y + n * 0.02, n / 2 + s * n * 0.36, y - n * 0.06); g.stroke(); }); }
+    });
+    var m = mat.clone(); m.bumpMap = rel; m.bumpScale = 2.2;
+    var me = new THREE.Mesh(geo, m); me.position.z = -0.004; return me;
+  }
+  function liso() {          // Silver Flex: el barril liso de plata, con la línea donde se abre
+    var gq = barrilRedondo(null, 0.3, 0.118);
+    var junta = new THREE.Mesh(new THREE.TorusGeometry(0.1182, 0.0017, 8, 72), engarce); junta.rotation.y = Math.PI / 2; gq.add(junta);   // fina: en la foto apenas se ve
+    return gq;
+  }
+  function hojas() {         // Hojita crystal and rose: barril grabado con hojas y piedritas; cuelgan una hoja rosé y una de plata
+    // El grabado cubre todo el barril: hojas con su nervio, en un panal corrido y cada una girada distinto. En el torno, u (x del lienzo) da
+    // la vuelta y u = 0 / 1 es el FRENTE (la costura): cada hoja se dibuja también corrida un lienzo entero para que siga del otro lado.
+    var tex = relieveDe(function (g, n) {
+      g.strokeStyle = '#6c6c75'; g.lineWidth = n * 0.0065; g.lineCap = 'round'; g.lineJoin = 'round';
+      var semilla = 7, azar = function () { semilla = (semilla * 9301 + 49297) % 233280; return semilla / 233280; };
+      for (var j = 0; j < 4; j++) for (var i = 0; i < 9; i++) {
+        var cx = (i + (j % 2) * 0.5) / 9 * n, cy = n * (0.16 + j * 0.23), a = (azar() - 0.5) * 2.2, lg = n * (0.075 + azar() * 0.025);
+        [-n, 0, n].forEach(function (dx) {
+          g.save(); g.translate(cx + dx, cy); g.rotate(a);
+          g.beginPath(); g.moveTo(0, -lg); g.quadraticCurveTo(lg * 0.55, 0, 0, lg); g.quadraticCurveTo(-lg * 0.55, 0, 0, -lg); g.stroke();
+          g.beginPath(); g.moveTo(0, -lg * 0.85); g.lineTo(0, lg * 0.85); g.stroke();
+          for (var v = -1; v <= 1; v++) [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(0, v * lg * 0.4 + lg * 0.12); g.lineTo(s * lg * 0.28, v * lg * 0.4 - lg * 0.08); g.stroke(); });
+          g.restore();
+        });
+      }
+    }, 1024);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var mat = new THREE.MeshPhysicalMaterial({ color: COLOR_PLATA, map: tex, bumpMap: tex, bumpScale: 2.4, metalness: 1, roughness: 0.12, roughnessMap: ruido });
+    var gq = barrilRedondo(mat, 0.3, 0.12), l = gq.userData.l, r = gq.userData.r, l2 = [];
+    // piedritas sueltas, repartidas sin simetría (dos a la misma altura y una curva debajo se leían como una carita)
+    [[-0.085, 0.42], [0.07, -0.18], [-0.015, -0.62], [0.035, 0.78], [-0.05, -1.25], [0.09, 1.3]].forEach(function (q) {
+      var m = sobreBarril(l, r, q[0], q[1]); l2.push([m.p.x, m.p.y, m.p.z, 0.0105, m.n.x, m.n.y, m.n.z]);
+    });
+    gq.add(copas(l2)); gq.add(gemas(l2));
+    gq.add(colgante(hoja(oroRosa, 0.105, 0.05, 4), -0.04, -r * 0.92, 0.105, oroRosa, -0.32));   // cada una se abre hacia su lado
+    gq.add(colgante(hoja(plata, 0.095, 0.058, 3), 0.042, -r * 0.92, 0.095, plata, 0.3));
+    return gq;
+  }
+  function flores() {        // Flores white: barril con pétalos de esmalte blanco y una piedrita amarilla; cuelga una margarita
+    var c = lienzo(1024), g = c.getContext('2d'), cm = lienzo(1024), gm = cm.getContext('2d');
+    g.fillStyle = '#e9e9ee'; g.fillRect(0, 0, 1024, 1024); gm.fillStyle = '#fff'; gm.fillRect(0, 0, 1024, 1024);
+    function petalo(x, y, ang, largo, ancho) {
+      [[g, '#fbfaf6', '#c9c9cf'], [gm, '#000', null]].forEach(function (q) {
+        var k = q[0]; k.save(); k.translate(x, y); k.rotate(ang); k.fillStyle = q[1]; k.beginPath(); k.ellipse(0, -largo / 2, ancho / 2, largo / 2, 0, 0, 7); k.fill();
+        if (q[2]) { k.strokeStyle = q[2]; k.lineWidth = 6; k.stroke(); } k.restore();
+      });
+    }
+    // dos flores grandes en la cara (u ≈ 0,5 es el frente) y pétalos sueltos alrededor
+    [[0.5, 0.5, 8], [0.0, 0.42, 7], [1.0, 0.42, 7]].forEach(function (f) { for (var i = 0; i < f[2]; i++) petalo(f[0] * 1024, f[1] * 1024, i / f[2] * Math.PI * 2, 190, 74); });
+    [[0.25, 0.2], [0.75, 0.78], [0.25, 0.8], [0.75, 0.22]].forEach(function (p) { petalo(p[0] * 1024, p[1] * 1024, p[0] * 4, 150, 60); });
+    var mat = new THREE.MeshPhysicalMaterial({ map: texDe(c), metalnessMap: new THREE.CanvasTexture(cm), metalness: 1, roughness: 0.14, clearcoat: 0.6, clearcoatRoughness: 0.06 });
+    var gq = barrilRedondo(mat, 0.3, 0.12), l = gq.userData.l, r = gq.userData.r, m = sobreBarril(l, r, 0.06, 0.55);
+    var amarilla = [[m.p.x, m.p.y, m.p.z, 0.012, m.n.x, m.n.y, m.n.z]]; gq.add(copas(amarilla)); gq.add(gemas(amarilla, [0xF2B630]));
+    var mg = new THREE.Group(), forma = new THREE.Shape(), np = 12;   // la margarita: doce pétalos de esmalte blanco con borde de plata y una piedra al centro
+    for (var i = 0; i <= np * 8; i++) { var a = i / (np * 8) * Math.PI * 2, rr = 0.032 + 0.024 * Math.pow(Math.abs(Math.cos(a * np / 2)), 0.6); if (i) forma.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else forma.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    mg.add(new THREE.Mesh(new THREE.ExtrudeGeometry(forma, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 3 }), plata));
+    var cara = new THREE.Mesh(new THREE.ShapeGeometry(forma, 64), esmalteBlanco); cara.scale.setScalar(0.9); cara.position.z = 0.0125; mg.add(cara);
+    var centro = [[0, 0, 0.012, 0.014, 0, 0, 1]]; mg.add(copas(centro)); mg.add(gemas(centro));
+    gq.add(colgante(mg, 0.01, -r * 0.92, 0.11, plata, 0.12));
+    return gq;
+  }
+  function estrellaPave() {   // Cierre Star: estrella abombada, toda cubierta de piedras con sus granitos (como el corazón de Heart)
+    var gq = new THREE.Group(), forma = estrellaForma(0.215, 0.1);
+    var geo = new THREE.ExtrudeGeometry(forma, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.026, bevelSize: 0.016, bevelSegments: 6, curveSegments: 8 });
+    geo.translate(0, 0, -0.05); gq.add(new THREE.Mesh(geo, plata));
+    var pts = contorno(estrellaForma(0.205, 0.094), 150, 0), Z0 = 0.026, A = 0.05, radio = polarDe(pts, 0, 0);
+    gq.add(cupula(pts, 0, 0, Z0, A, engarce));
+    function altura(x, y) { var s = Math.min(1, Math.hypot(x, y) / Math.max(1e-6, radio(x, y))); return Z0 + A * Math.sqrt(Math.max(0, 1 - s * s)); }
+    function mapea(x, y) {
+      var e = 0.0015, zx = (altura(x + e, y) - altura(x - e, y)) / (2 * e), zy = (altura(x, y + e) - altura(x, y - e)) / (2 * e);
+      return { p: new THREE.Vector3(x, y, altura(x, y)), n: new THREE.Vector3(-zx, -zy, 1).normalize() };
+    }
+    var r = 0.0112, centros = panal(-0.21, 0.21, -0.19, 0.21, r, function (x, y) { return dentro(pts, x, y) && distBorde(pts, x, y) > r * 0.9; });
+    var pv = pave(centros, r, mapea, function (u, v) { return dentro(pts, u, v) && distBorde(pts, u, v) > r * 0.35; });
+    gq.add(gemas(pv.piedras)); gq.add(granos(pv.granos));
+    return gq;
+  }
+  function tBarra() {        // STARS: estrella calada (con una estrella hueca adentro) cubierta de piedras y la barra en T que la cruza
+    var gq = new THREE.Group(), fuera = estrellaForma(0.215, 0.11), hueco = estrellaForma(0.105, 0.052);
+    fuera.holes.push(new THREE.Path(hueco.getPoints().reverse()));
+    var geo = new THREE.ExtrudeGeometry(fuera, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 4, curveSegments: 8 });
+    geo.translate(0, 0, -0.03); gq.add(new THREE.Mesh(geo, plata));
+    var ext = contorno(estrellaForma(0.205, 0.104), 150, 0), inn = contorno(estrellaForma(0.115, 0.058), 100, 0), Z = 0.022, r = 0.0088;
+    var enMarco = function (x, y) { return dentro(ext, x, y) && !dentro(inn, x, y) && distBorde(ext, x, y) > r * 0.8 && distBorde(inn, x, y) > r * 0.8; };
+    var pv = pave(panal(-0.21, 0.21, -0.19, 0.21, r, enMarco), r, function (x, y) { return { p: new THREE.Vector3(x, y, Z), n: new THREE.Vector3(0, 0, 1) }; },
+      function (u, v) { return dentro(ext, u, v) && !dentro(inn, u, v); });
+    var fondo = new THREE.Mesh(new THREE.ShapeGeometry(fuera, 8), engarce); fondo.position.z = Z - 0.004; gq.add(fondo);
+    gq.add(gemas(pv.piedras)); gq.add(granos(pv.granos));
+    var barra = new THREE.Group(), cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.38, 28), plata); barra.add(cuerpo);
+    [-0.19, 0.19].forEach(function (y) { var p = new THREE.Mesh(new THREE.SphereGeometry(0.021, 20, 14), plata); p.position.y = y; p.scale.set(1, 0.6, 1); barra.add(p); });
+    barra.rotation.z = -0.42; barra.position.z = 0.052; gq.add(barra);
+    return gq;
+  }
+  function lunaForma(r1, cx2, cy2, r2) {   // medialuna: el círculo grande menos el chico (corrido), recorriendo el borde de afuera y volviendo por el de adentro
+    var d = Math.hypot(cx2, cy2), ux = cx2 / d, uy = cy2 / d, a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+    var p1 = [a * ux - h * uy, a * uy + h * ux], p2 = [a * ux + h * uy, a * uy - h * ux], s = new THREE.Shape(), i, n = 60;
+    var t1 = Math.atan2(p1[1], p1[0]), t2 = Math.atan2(p2[1], p2[0]); while (t2 < t1) t2 += Math.PI * 2;      // el arco de afuera va de p1 a p2 por el lado contrario al círculo chico
+    // el de adentro vuelve de p2 a p1 por el lado del círculo chico que mira al centro (el que queda dentro del grande): ángulo decreciente
+    var c1 = Math.atan2(p1[1] - cy2, p1[0] - cx2), c2 = Math.atan2(p2[1] - cy2, p2[0] - cx2); while (c1 > c2) c1 -= Math.PI * 2;
+    for (i = 0; i <= n; i++) { var t = t1 + (t2 - t1) * i / n, x = Math.cos(t) * r1, y = Math.sin(t) * r1; if (i) s.lineTo(x, y); else s.moveTo(x, y); }
+    for (i = n; i >= 0; i--) { var c = c1 + (c2 - c1) * i / n; s.lineTo(cx2 + Math.cos(c) * r2, cy2 + Math.sin(c) * r2); }
+    s.closePath(); return s;
+  }
+  function luna() {          // Luna: medialuna de esmalte azul noche con piedras azules y estrellitas de plata; cuelgan dos estrellas
+    var gq = new THREE.Group(), forma = lunaForma(0.205, 0.095, 0.065, 0.165);
+    var geo = new THREE.ExtrudeGeometry(forma, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.024, bevelSize: 0.016, bevelSegments: 6, curveSegments: 48 });
+    geo.translate(0, 0, -0.06); gq.add(new THREE.Mesh(geo, plata));
+    var c = lienzo(512), g = c.getContext('2d'), gg = g.createRadialGradient(170, 300, 20, 220, 260, 320);
+    gg.addColorStop(0, '#1d2f63'); gg.addColorStop(1, '#070b1c'); g.fillStyle = gg; g.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 46; i++) { g.fillStyle = 'rgba(235,240,255,' + (0.4 + Math.random() * 0.6) + ')'; g.beginPath(); g.arc(Math.random() * 512, Math.random() * 512, 1.5 + Math.random() * 3, 0, 7); g.fill(); }
+    var caraForma = lunaForma(0.188, 0.095, 0.065, 0.182), caraGeo = uvPlano(new THREE.ShapeGeometry(caraForma, 48));
+    var cara = new THREE.Mesh(caraGeo, esmalte(texDe(c), 1.2)); cara.position.z = 0.0545; gq.add(cara);
+    var pts = contorno(caraForma, 160, 0), l = [], intentos = 0;
+    while (l.length < 13 && intentos++ < 4000) {
+      var rr = 0.009 + Math.random() * 0.01, x = -0.2 + Math.random() * 0.3, y = -0.2 + Math.random() * 0.4, libre = dentro(pts, x, y) && distBorde(pts, x, y) > rr * 1.4;
+      for (var j = 0; j < l.length && libre; j++) if (Math.hypot(l[j][0] - x, l[j][1] - y) < (l[j][3] + rr) * 1.5) libre = false;
+      if (libre) l.push([x, y, 0.056, rr, 0, 0, 1]);
+    }
+    gq.add(copas(l)); gq.add(gemas(l, [0x2F6FD6, 0x5EA9F2, 0x1E4FB8, 0xffffff, 0x3F84DC]));
+    gq.add(granos(contorno(lunaForma(0.198, 0.095, 0.065, 0.172), 140, 0).map(function (p) { return [p.x, p.y, 0.058, 0.0038]; })));
+    function estrellita(color) {
+      var e = new THREE.Group(), f = estrellaForma(0.04, 0.019);
+      e.add(new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2 }), plata));
+      var p = [[0, 0, 0.012, 0.012, 0, 0, 1]]; e.add(copas(p)); e.add(gemas(p, [color]));
+      return e;
+    }
+    gq.add(colgante(estrellita(0x2F6FD6), -0.05, -0.17, 0.08, plata, 0.18));
+    gq.add(colgante(estrellita(0xffffff), 0.0, -0.19, 0.08, plata, -0.15));
+    return gq;
+  }
+  /* ═════════ Tres cierres más (2026-12-07): Cierre corazón con circonio, Rígida cierre flor y Cierre Minnie (la torzada) ═════════
+     Fotos en herramientas/armador/referencias/ccor, rflo y mini. */
+  function azarFijo(s) { return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }   // siempre el mismo dibujo
+  function corazonLiso() {   // Cierre corazón con circonio: corazón abombado de plata pulida con piedritas sueltas engastadas
+    var gq = new THREE.Group();
+    var geo = new THREE.ExtrudeGeometry(corazonForma(1.2), { depth: 0.05, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 8, curveSegments: 64 });
+    geo.translate(0, -0.012, -0.05); gq.add(new THREE.Mesh(geo, plata));
+    var pts = contorno(corazonForma(1.13), 120, -0.012), cx = 0, cy = -0.006, Z0 = 0.03, A = 0.06, radio = polarDe(pts, cx, cy);
+    gq.add(cupula(pts, cx, cy, Z0, A, plata));
+    function altura(x, y) { var s = Math.min(1, Math.hypot(x - cx, y - cy) / Math.max(1e-6, radio(x, y))); return Z0 + A * Math.sqrt(Math.max(0, 1 - s * s)); }
+    var azar = azarFijo(11), l = [], intentos = 0;
+    while (l.length < 12 && intentos++ < 4000) {
+      var x = -0.18 + azar() * 0.36, y = -0.15 + azar() * 0.33, rr = 0.0125 + azar() * 0.006, libre = dentro(pts, x, y) && distBorde(pts, x, y) > 0.034;
+      for (var j = 0; j < l.length && libre; j++) if (Math.hypot(l[j][7] - x, l[j][8] - y) < 0.068) libre = false;
+      if (!libre) continue;
+      var e = 0.0015, zx = (altura(x + e, y) - altura(x - e, y)) / (2 * e), zy = (altura(x, y + e) - altura(x, y - e)) / (2 * e), n = new THREE.Vector3(-zx, -zy, 1).normalize();
+      l.push([x + n.x * 0.002, y + n.y * 0.002, altura(x, y) + n.z * 0.002, rr, n.x, n.y, n.z, x, y]);
+    }
+    gq.add(copas(l)); gq.add(gemas(l));
+    return gq;
+  }
+  function petaloForma(l, w) {   // pétalo en gota, del centro hacia +y
+    var s = new THREE.Shape(); s.moveTo(0, 0);
+    s.bezierCurveTo(w * 0.9, l * 0.15, w * 1.05, l * 0.72, 0, l); s.bezierCurveTo(-w * 1.05, l * 0.72, -w * 0.9, l * 0.15, 0, 0);
+    return s;
+  }
+  function florBlanca() {    // Rígida cierre flor: cinco pétalos de esmalte blanco con el borde de piedritas y una piedra grande al centro
+    // (va 0,055 adelante: si no, la rígida, que es más gruesa que los pétalos, pasaba por delante de la flor)
+    var raizF = new THREE.Group(), gq = new THREE.Group(), N = 5, L = 0.2, W = 0.088; gq.position.z = 0.055; raizF.add(gq);
+    for (var i = 0; i < N; i++) {
+      var pg = new THREE.Group(); pg.rotation.z = i / N * Math.PI * 2;
+      var base = new THREE.Mesh(new THREE.ExtrudeGeometry(petaloForma(L, W), { depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 4, curveSegments: 24 }), plata);
+      base.position.z = -0.03; pg.add(base);
+      var cara = new THREE.Mesh(new THREE.ShapeGeometry(petaloForma(L * 0.8, W * 0.68), 24), esmalteBlanco); cara.position.set(0, L * 0.12, 0.0185); pg.add(cara);
+      var gl = [];
+      contorno(petaloForma(L * 0.95, W * 0.92), 28, 0).forEach(function (p, j) { if (j % 2 === 0 && p.y > 0.03) gl.push([p.x * 0.97, p.y + L * 0.02, 0.019, 0.0072, 0, 0, 1]); });
+      pg.add(gemas(gl));
+      gq.add(pg);
+    }
+    var fondo = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.03, 40).rotateX(Math.PI / 2), plata); fondo.position.z = 0.01; gq.add(fondo);
+    var c = [[0, 0, 0.03, 0.032, 0, 0, 1]]; gq.add(copas(c)); gq.add(gemas(c));
+    return raizF;
+  }
+  function minnie() {        // Cierre Minnie: cabeza y orejas de plata abombadas, ojos, nariz y sonrisa de esmalte negro y el moño con piedritas
+    // (2026-12-07, segunda versión: la primera era una cara pintada plana y se veía blanca, como un osito; va 0,05 adelante para que la
+    // cadena pase por detrás de la cabeza y no por delante de la cara)
+    var raizM = new THREE.Group(), gq = new THREE.Group(); gq.position.z = 0.05; raizM.add(gq);
+    var negro = new THREE.MeshPhysicalMaterial({ color: 0x121214, metalness: 0.1, roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.05 });
+    var CAB = 0.13, CZ = 0.44, cy = -0.035;
+    var cab = new THREE.Mesh(new THREE.SphereGeometry(CAB, 56, 36), plata); cab.scale.set(1, 1, CZ); cab.position.y = cy; gq.add(cab);
+    [-1, 1].forEach(function (s) { var o = new THREE.Mesh(new THREE.SphereGeometry(0.072, 40, 28), plata); o.scale.set(1, 1, 0.4); o.position.set(s * 0.122, 0.098, -0.012); gq.add(o); });
+    function enCara(x, y) { var r = Math.hypot(x, y - cy) / CAB; return CAB * CZ * Math.sqrt(Math.max(0, 1 - r * r)); }   // alto de la cabeza en (x, y)
+    [-1, 1].forEach(function (s) {
+      var x = s * 0.046, y = -0.008, ojo = new THREE.Mesh(new THREE.SphereGeometry(0.019, 24, 16), negro);
+      ojo.scale.set(0.72, 1.25, 0.35); ojo.position.set(x, y, enCara(x, y) - 0.002); gq.add(ojo);
+      var brillo = new THREE.Mesh(new THREE.SphereGeometry(0.005, 12, 8), plata); brillo.position.set(x + s * 0.004, y + 0.01, enCara(x, y) + 0.004); gq.add(brillo);
+    });
+    var nariz = new THREE.Mesh(new THREE.SphereGeometry(0.02, 24, 16), negro); nariz.scale.set(1.1, 0.72, 0.42); nariz.position.set(0, -0.058, enCara(0, -0.058)); gq.add(nariz);
+    var sonrisa = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.0045, 8, 40, Math.PI * 0.62), negro);
+    sonrisa.rotation.z = Math.PI + (Math.PI - Math.PI * 0.62) / 2; sonrisa.position.set(0, -0.052, enCara(0, -0.095) + 0.002); gq.add(sonrisa);
+    // el moño, arriba entre las orejas: dos lazos con piedritas y el nudo
+    var mono = new THREE.Group(); mono.position.set(0, 0.105, 0.035);
+    [-1, 1].forEach(function (s) {
+      var sh = new THREE.Shape(); sh.moveTo(0, 0);
+      sh.bezierCurveTo(s * 0.025, 0.06, s * 0.1, 0.075, s * 0.115, 0.03); sh.bezierCurveTo(s * 0.125, -0.012, s * 0.065, -0.055, 0, 0);
+      var lazo = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 4, curveSegments: 24 }), plata);
+      lazo.position.z = -0.012; mono.add(lazo);
+      var pts = contorno(sh, 60, 0), r = 0.0078;
+      var pv = pave(panal(s > 0 ? 0.012 : -0.11, s > 0 ? 0.11 : -0.012, -0.04, 0.065, r, function (x, y) { return dentro(pts, x, y) && distBorde(pts, x, y) > r * 1.1; }), r,
+        function (x, y) { return { p: new THREE.Vector3(x, y, 0.021), n: new THREE.Vector3(0, 0, 1) }; }, function (u, v) { return dentro(pts, u, v); });
+      mono.add(gemas(pv.piedras)); mono.add(granos(pv.granos));
+    });
+    var nudo = new THREE.Mesh(new THREE.SphereGeometry(0.026, 24, 16), plata); nudo.scale.set(1, 1.1, 0.75); nudo.position.z = 0.012; mono.add(nudo);
+    gq.add(mono);
+    return raizM;
+  }
   var CIERRES = {
+    corazonLiso: corazonLiso,
+    florBlanca: florBlanca,
+    minnie: minnie,
+    liso: liso,
+    hojas: hojas,
+    flores: flores,
+    estrella: estrellaPave,
+    tbarra: tBarra,
+    luna: luna,
     flor: function () {
       var gq = disco(caraFlor());
       gq.add(gemas(anilloGemas(32, 214 * KF, 0.0094, 0.0765)));
@@ -721,7 +991,8 @@ window.PNT_A3_ESCENA = function (THREE, X) {
     rosa: rosa,
     rigida: barrilRigida
   };
-  var MEDIO_ANCHO = { flor: 0.206, circulos: 0.206, corazon: 0.21, arbol: 0.21, barril: 0.17, rosa: 0.2, rigida: 0.16 };   // a lo largo de la cadena
+  var MEDIO_ANCHO = { flor: 0.206, circulos: 0.206, corazon: 0.21, arbol: 0.21, barril: 0.17, rosa: 0.2, rigida: 0.16,
+    liso: 0.16, hojas: 0.16, flores: 0.16, estrella: 0.215, tbarra: 0.215, luna: 0.205, corazonLiso: 0.21, florBlanca: 0.205, minnie: 0.2 };   // a lo largo de la cadena
   var cierres = {}, cierreObj = null;
   function cierreDe(tipo) {
     if (!cierres[tipo]) {
@@ -1552,10 +1823,13 @@ window.PNT_A3_ESCENA = function (THREE, X) {
   }
 
   function ponBase(k, conEfecto) {
-    var b = BA[k], rigida = b.cierre === 'rigida';
+    // (2026-12-07) el tipo de cadena viene de la pulsera (cadena: 'rigida' | 'torzada'; sin dato, la snake). La rígida de siempre se
+    // reconoce también por su cierre. Rígida y torzada no llevan los topes con rosca ni el dibujo de la snake.
+    var b = BA[k], rigida = b.cierre === 'rigida' || b.cadena === 'rigida', torza = b.cadena === 'torzada';
     cierreObj = cierreDe(b.cierre);
-    RADobj = b.rad; roscaObj = rigida ? 0 : 1;
-    U.uSnake.value = rigida ? 0 : 1; matCadena.roughness = rigida ? 0.07 : 0.13; matCadena.anisotropy = rigida ? 0.12 : 0.5;
+    RADobj = b.rad; roscaObj = rigida || torza ? 0 : 1;
+    U.uSnake.value = rigida || torza ? 0 : 1; U.uTorza.value = torza ? 1 : 0;
+    matCadena.roughness = rigida ? 0.07 : torza ? 0.15 : 0.13; matCadena.anisotropy = rigida ? 0.12 : torza ? 0.3 : 0.5;
     if (conEfecto) { pulsera.updateMatrixWorld(true); var pc = pulsera.localToWorld(camino(0.0005, new THREE.Vector3())); destello(pc, 40, 1); sacudon = 0.22; }
   }
   var api = {

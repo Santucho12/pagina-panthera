@@ -3,9 +3,12 @@
    · sorpresas que aparecen cada tanto (pedido del usuario: "que cada determinado tiempo aparezcan unos efectos navideños en la web, como un
      gorrito de Navidad. Puede ser un dulce, etc."): un dibujo GRANDE que se asoma por un costado, se mueve y se va ("de vez en cuando…
      apareciera uno de estos en un costado de la pantalla grande, moviéndose, y se fuera"), gorrito de Papá Noel sobre el logo, dibujos que
-     suben flotando (arbolito, chupetín, gorro, bastón y caramelo: "utilizá estos… tipo flotando por la web"), bastón de caramelo, regalo que se
+     suben flotando (arbolito, gorro, bastón y caramelo: "utilizá estos… tipo flotando por la web"), bastón de caramelo, regalo que se
      abre, caramelo que pasa rodando, estrella fugaz y una nevada corta. La primera a los ~6 s y después cada 15 a 22 s (orden en SECUENCIA).
      Nunca con una ventana, el menú o el buscador abiertos, ni mientras se escribe en un campo; no tapan clics.
+     Desde el 2026-12-02 salen solas SOLO las figuras de FIGURAS (arbolito, gorro de Papá Noel y bastón: "que aparecieran de vez en cuando
+     en la pantalla unos segundos y se fueran"), en el inicio y en las categorías; no en la ficha, el carrito, la cuenta ni la búsqueda
+     ("los iconos/emojis solo en el hero y en las categorías de los productos, no en detalles"). Nunca chupetines.
    Para probar una: ?pntsorpresa=gorro (baston, regalo, caramelo, estrella, copos) o window.PNT_NAVIDAD.sorpresa('gorro').
    Para sacar todo: quitar navidad.css y navidad.js de layout.tpl y de agregarMarca() en tienda-local.mjs. */
 (function () {
@@ -13,6 +16,7 @@
     if (window.PNT_NAVIDAD) { return; }
     var doc = document, raiz = doc.documentElement;
     var EN = window.PNT_NAVIDAD = { sorpresa: function () { return false; } };
+    var FIGURAS = ['arbol', 'gorro', 'baston'];      // las que aparecen cada tanto (dibujos --pnt-ic-* de navidad.css)
     if (window.self !== window.top && /[?&]pnt-panel=1/.test(location.search)) { return; }   // el carrito lateral (va en un marco): sin adornos
     raiz.classList.add('pnt-navidad');
 
@@ -32,7 +36,7 @@
     var SPRITE = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
         '<linearGradient id="pnt-g-caja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4ACC4"/><stop offset="1" stop-color="#F29AB7"/></linearGradient>' +
         '</defs>' +
-        // (el gorrito, el bastón, el caramelo, el arbolito y el chupetín son dibujos de navidad.css: --pnt-ic-*)
+        // (el gorrito, el bastón, el caramelo, el arbolito y los dulces son dibujos de navidad.css: --pnt-ic-*)
         // caja del regalo y su tapa con moño dorado
         '<symbol id="pnt-s-caja" viewBox="0 0 64 52">' +
             '<rect x="4" y="4" width="56" height="46" rx="5" fill="url(#pnt-g-caja)"/>' +
@@ -93,7 +97,9 @@
     /* ── Hero: nieve y bolas colgando (arriba a la derecha, en los huecos de la barra de navegación) ── */
     // [lugar en % del ancho, largo del hilo en px, tamaño en px, tipo: r rosa, d dorada, b blanca, e estrella]
     // (en compu, a la derecha de los anillos de la foto y más abajo que las luces de la barra)
-    var BOLAS_COMPU = [[74, 170, 30, 'r'], [79.5, 226, 40, 'd'], [85, 180, 26, 'b'], [90, 240, 30, 'e']];
+    // (2026-12-02, pedido: "quitá todos los dibujitos… dejá solo la nieve cayendo") sin bolas; antes:
+    // [[74, 170, 30, 'r'], [79.5, 226, 40, 'd'], [85, 180, 26, 'b'], [90, 240, 30, 'e']]
+    var BOLAS_COMPU = [];
     // (en celular no van: el cartel está arriba, justo debajo de la barra, y quedarían detrás de él)
     var BOLAS_CELU = [];
     function bolas(caja) {
@@ -165,12 +171,13 @@
             return true;
         },
         asoma: function () {      // un dibujo GRANDE se asoma por un costado, se mueve y se va (pedido 2026-12-01)
-            var dibujos = ['arbol', 'dulces', 'chupetin', 'gorro', 'baston', 'caramelo'].filter(function (d) { return d !== EN.ultimoDibujo; });
+            var dibujos = FIGURAS.filter(function (d) { return d !== EN.ultimoDibujo; });
             var k = dibujos[Math.floor(Math.random() * dibujos.length)];
             EN.ultimoDibujo = k;
             EN.ladoIzq = !EN.ladoIzq;
             var alto = window.innerHeight, movil = esMovil();
-            var w = Math.round(movil ? Math.min(alto * 0.25, 190) : Math.min(alto * 0.36, 320));
+            // (2026-12-02, "más pequeños deben ser"): ~60 % del tamaño de antes (era 25 % / 36 % del alto, hasta 190 / 320 px)
+            var w = Math.round(movil ? Math.min(alto * 0.15, 110) : Math.min(alto * 0.21, 190));
             if (k === 'dulces' || k === 'caramelo') { w = Math.round(w * 1.2); }      // son anchos y bajos
             var yMin = alto * (movil ? 0.3 : 0.22);
             // que no tape el cartel de la promo: en compu entra por el lado de la foto; en celular, por debajo del cartel
@@ -179,12 +186,12 @@
                 if (movil) { yMin = Math.max(yMin, rc.bottom + 12); } else { EN.ladoIzq = rc.left + rc.width / 2 > window.innerWidth / 2; }
             }
             var y = Math.round(azar(yMin, Math.max(yMin + 1, alto * 0.66 - w * 0.7)));
-            capa('pnt-sor-asoma ' + (EN.ladoIzq ? 'izq' : 'der') + ' a-' + k, '', 6200).style.cssText = '--w:' + w + 'px;--y:' + Math.max(112, y) + 'px';
+            capa('pnt-sor-asoma ' + (EN.ladoIzq ? 'izq' : 'der') + ' a-' + k, '', 3500).style.cssText = '--w:' + w + 'px;--y:' + Math.max(112, y) + 'px';
             return true;
         },
         baston: function () { capa('pnt-sor-baston', '', 4800); return true; },
-        flotan: function () {      // arbolito, chupetín, gorro, bastón y caramelo suben flotando (pedido: "tipo flotando por la web")
-            var tipos = ['arbol', 'chupetin', 'gorro', 'baston', 'caramelo'], h = '', movil = esMovil();
+        flotan: function () {      // arbolitos, gorros y un bastón suben flotando (pedido: "tipo flotando por la web")
+            var tipos = FIGURAS.concat(['arbol', 'gorro']), h = '', movil = esMovil();
             tipos.sort(function () { return Math.random() - 0.5; });
             tipos.forEach(function (k, i) {
                 var franja = 100 / tipos.length, x = franja * i + azar(2, franja - 14);
@@ -208,9 +215,13 @@
         estrella: function () { capa('pnt-sor-estrella', usa('estrella', 'pnt-sor-estrella-punta'), 2300); return true; },
         copos: function () { capa('pnt-sor-copos pnt-nieve', copos(esMovil() ? 18 : 32, true), 9500).style.setProperty('--caida', (window.innerHeight + 40) + 'px'); return true; }
     };
-    // Orden: un dibujo grande asomándose (lo que más pidió el usuario) en una de cada dos; entre medio el gorrito, los dibujos flotando y
-    // una de las otras (bastón, regalo, caramelo, estrella fugaz o nevada).
-    var SECUENCIA = ['asoma', 'gorro', 'asoma', 'flotan', 'asoma', 'otra'];
+    // Orden (2026-12-02, pedido: "estas figuras, como el árbol de Navidad, el gorro de Papá Noel y el dulce alargado, que aparecieran de vez
+    // en cuando en la pantalla unos segundos y se fueran" y "que se vean por encima de todo en la pantalla, en los bordes"): solo esas figuras
+    // (FIGURAS, arriba), cada vez una GRANDE que se asoma por un borde (izquierdo o derecho, alternando), se mueve y se va (~6 s). Las otras
+    // sorpresas (las que suben flotando por el medio, gorrito sobre el logo, regalo, caramelo, estrella, nevada) siguen en SORPRESAS para
+    // probarlas con ?pntsorpresa=, pero ya no salen solas.
+    var SECUENCIA = ['asoma'];
+    var SALEN_SOLAS = false;      // 2026-12-02: el usuario las pidió sacar (ver arranca(), abajo)
     var turno = 0, ultima = '';
     function proxima() {
         var k = SECUENCIA[turno % SECUENCIA.length];
@@ -223,7 +234,9 @@
         var b = doc.body;
         if (!b || doc.hidden) { return true; }
         if (b.classList.contains('overflow-none') || raiz.classList.contains('overflow-none') || raiz.classList.contains('pnt-orden-abierto')) { return true; }
-        if (doc.querySelector('.modal-show, .js-modal-open')) { return true; }
+        // una ventana de Lima ABIERTA lleva .modal-show. (Hasta el 2026-12-02 también se buscaba .js-modal-open, pero esa clase la tienen
+        // los BOTONES que abren ventanas, que están siempre en la página: las sorpresas nunca salían solas.)
+        if (doc.querySelector('.modal-show')) { return true; }
         var a = doc.activeElement;
         return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
     }
@@ -234,7 +247,7 @@
             var k = proxima();
             if (SORPRESAS[k]()) { ultima = k; break; }
         }
-        programa(azar(15000, 22000));      // "cada determinados segundos" (pedido del usuario)
+        programa(azar(25000, 40000));      // "de vez en cuando… tienen que tardar más entre sí" (pedidos del usuario): una cada 25–40 s
     }
     EN.sorpresa = function (k) { sprite(); return !!(SORPRESAS[k] && SORPRESAS[k]()); };
 
@@ -242,14 +255,17 @@
         sprite();
         hero();
         pie();
-        if (/^\/(comprar|checkout)/.test(location.pathname)) { return; }      // en el carrito, sin sorpresas
+        // (2026-12-02: "solo en el hero y en las categorías de los productos, no en detalles") en el inicio y en las categorías;
+        // no en la ficha de un producto, el carrito, la cuenta ni la búsqueda
+        var cl = doc.body.classList;
+        if (!cl.contains('template-home') && !cl.contains('template-category')) { return; }
         var pedida = /[?&]pntsorpresa=([a-z]+)/.exec(location.search);
         if (pedida && SORPRESAS[pedida[1]]) {
             setTimeout(function () { SORPRESAS[pedida[1]](); }, 1500);
-            programa(30000);
-        } else {
-            programa(6000);
         }
+        // APAGADO el 2026-12-02 (pedido del usuario: "esos emojis y esos iconos que te pedí que aparecieran en la pantalla de vez en cuando
+        // y se muevan: no me gusta, quitalos, tanto en desktop como en móvil"). Ya no sale ninguna sola; para volver: SALEN_SOLAS = true.
+        if (SALEN_SOLAS) { programa(4000); }      // la primera, a los 4 s
     }
     if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', arranca); } else { arranca(); }
 })();

@@ -99,4 +99,5 @@ export const enA3 = (page, fn, ...args) => page.evaluate((src, args) => {
 export const clicBase = (page, k) => enA3(page, (raiz, k) => raiz.querySelector('.base[data-b="' + k + '"]').click(), k);
 export const clicCharm = (page, k) => enA3(page, (raiz, k) => raiz.querySelector('.card[data-k="' + k + '"]').click(), k);
 export const clicTalle = (page, t) => enA3(page, (raiz, t) => raiz.querySelector('.talle[data-t="' + t + '"]').click(), t);
-export const BASES = ['silv', 'hart', 'crys', 'circ', 'rosb', 'rigi'];   // 'arbo' (Cierre árbol family) ya no está en la tienda y el armador no la muestra (2026-11-15)
+export const BASES = ['hart', 'crys', 'arbo', 'rosb', 'rigi', 'flex', 'hoja', 'flow', 'star', 'tbar', 'luna', 'ccir', 'rflo', 'ctor', 'htor', 'mtor', 'cmin', 'rcor', 'rfl2', 'clv2'];   // las que tienen stock el 2026-12-13 (Silver Flower y Broche de cristales circulares, agotadas: el armador no las muestra)
+//   // 'arbo' (Cierre árbol family) ya no está en la tienda y el armador no la muestra (2026-11-15)

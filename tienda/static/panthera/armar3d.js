@@ -44,7 +44,7 @@ function leeDatos() {   // los datos los escribe armar.tpl en dos listas escondi
     charms: charms.filter(function (c) { return c.st > 0 && !agotados[c.k] && NO_VAN.indexOf(c.k) < 0; }),
     bases: Array.prototype.map.call(raiz.querySelectorAll('[data-a3-bases] li'), function (li) {
       var d = li.dataset;
-      return { k: d.k, n: d.n, id: d.id, p: num(d.p), a: num(d.a), img: d.img, cierre: d.cierre, desc: d.desc, rad: num(d.rad),
+      return { k: d.k, n: d.n, id: d.id, p: num(d.p), a: num(d.a), img: d.img, cierre: d.cierre, cadena: d.cadena || '', desc: d.desc, rad: num(d.rad),
         talles: d.talles.split(';').map(function (x) { var q = x.split('|'); return [q[0], num(q[2]), q[1]]; }) };   // [talle, stock, variante]
     }).filter(function (b) { return b.talles.some(function (t) { return t[1] > 0; }); }),
     temaDe: temaDe
@@ -93,6 +93,28 @@ var TRANSF = (function () {
   } catch (e) {}
   return 1 - pct / 100;
 })();
+// (2026-12-03) cuotas sin interés: las de la tienda según el monto (hoy 3 y, desde ~$100.000, 6). Salen de las tarjetas de la página
+// (installments_data: el máximo de cuotas sin interés de cada producto y su precio); un monto toma lo del producto más caro que no supera.
+// Sin datos, 3.
+var CUOTAS = (function () {
+  var pares = [];
+  try {
+    var els = document.querySelectorAll('[data-variants]');
+    for (var i = 0; i < els.length && pares.length < 400; i++) {
+      var vs = JSON.parse(els[i].getAttribute('data-variants') || '[]');
+      for (var j = 0; j < vs.length; j++) {
+        var d = JSON.parse(vs[j].installments_data || '{}'), mx = 0;
+        for (var g in d) for (var c in d[g]) if (d[g][c] && d[g][c].without_interests) mx = Math.max(mx, +c);
+        if (vs[j].price_number > 0 && mx > 1) pares.push([vs[j].price_number, mx]);
+      }
+    }
+  } catch (e) {}
+  // respaldo escrito en la plantilla (data-cuotas="100000:6": 6 cuotas sin interés desde $100.000, el dato de la tienda del 2026-12-03)
+  String((host && host.getAttribute('data-cuotas')) || '').split(';').forEach(function (x) { var q = x.split(':'); if (+q[0] > 0 && +q[1] > 1) pares.push([+q[0], +q[1]]); });
+  var base = pares.length ? Math.min.apply(null, pares.map(function (q) { return q[1]; })) : 3;
+  if (base > 3) base = 3;      // el respaldo solo suma cuotas desde un monto: por debajo, siempre 3
+  return function (monto) { var n = base; pares.forEach(function (q) { if (q[0] <= monto && q[1] > n) n = q[1]; }); return n; };
+})();
 var fmt = function (n) { return '$' + Math.round(n).toLocaleString('es-AR'); };
 var fmtc = function (n) {    // como las cuotas de la tienda: con centavos solo si hacen falta ("$24.293,33")
   var e = Math.floor(n + 1e-9), c = Math.round((n - e) * 100); if (c === 100) { e++; c = 0; }
@@ -100,9 +122,9 @@ var fmtc = function (n) {    // como las cuotas de la tienda: con centavos solo 
 };
 var TARJETA = '<svg viewBox="0 0 20 14" aria-hidden="true"><rect x=".75" y=".75" width="18.5" height="12.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="3.6" width="18" height="2.2" fill="currentColor"/></svg>';
 function precios(p, a, chico) {   // el bloque de precios de las tarjetas de la tienda (marca.css sección 10)
-  return '<span class="p-lista">' + (a > p ? '<s>' + fmt(a) + '</s>' : '') + '<span class="ah">Ahora </span>' + fmt(p) + '</span>' +
+  return '<span class="p-lista">' + (a > p ? '<s>' + fmt(a) + '</s><span class="ah">Ahora </span>' + fmt(p) : fmt(p) + '<span class="ah"> lista</span>') + '</span>' +
     '<span class="p-transf"><b>' + fmt(p * TRANSF) + '</b><span>Con transferencia</span></span>' +
-    (chico ? '' : '<span class="p-cuotas">' + TARJETA + '<span>3 cuotas sin interés de ' + fmtc(p / 3) + '</span></span>');
+    (chico ? '' : '<span class="p-cuotas">' + TARJETA + '<span>' + CUOTAS(p) + ' cuotas sin interés de ' + fmtc(p / CUOTAS(p)) + '</span></span>');
 }
 var $ = function (id) { return raiz.getElementById(id); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || raiz).querySelectorAll(s)); };
@@ -250,7 +272,7 @@ var FL_IZQ = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', FL_DER
 function pintaResumen(late) {
   var b = st.base ? BA[st.base] : null, t = b ? b.p : 0, a = b ? b.a : 0, n = st.sel.length;
   st.sel.forEach(function (k) { t += CH[k].p; a += CH[k].a; });
-  $('t-lista').innerHTML = (a > t ? '<s>' + fmt(a) + '</s>' : '') + 'Ahora ' + fmt(t); rueda($('t-tr'), t * TRANSF, late); $('t-cuota').textContent = fmtc(t / 3);
+  $('t-lista').innerHTML = (a > t ? '<s>' + fmt(a) + '</s>Ahora ' + fmt(t) : fmt(t) + ' lista'); rueda($('t-tr'), t * TRANSF, late); var nc = CUOTAS(t); if ($('t-ncuotas')) $('t-ncuotas').textContent = nc; $('t-cuota').textContent = fmtc(t / nc);
   var partes = [];
   if (b) partes.push('Pulsera' + (st.talle ? ' ' + st.talle : ''));
   if (n) partes.push(n + (n === 1 ? ' charm' : ' charms'));

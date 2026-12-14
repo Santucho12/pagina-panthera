@@ -65,7 +65,9 @@ await espera(3000); await irASeccion(page); await esperaListo(page, 3000);
 
 const a3 = await enA3(page, (raiz) => {
   const lis = (s) => [...raiz.querySelectorAll(s + ' li')];
-  const charmsCon = lis('[data-a3-charms]').filter((li) => +li.dataset.st > 0).map((li) => li.dataset.k);
+  // (2026-11-30) NO_VAN de armar3d.js: charms chicos que el usuario pidió no mostrar aunque tengan stock
+  const NO_VAN = ['pali', 'cpin', 'medi', 'lmul', 'solr', 'estr', 'bruj'];
+  const charmsCon = lis('[data-a3-charms]').filter((li) => +li.dataset.st > 0 && !NO_VAN.includes(li.dataset.k)).map((li) => li.dataset.k);
   const charmsSin = lis('[data-a3-charms]').filter((li) => !(+li.dataset.st > 0)).map((li) => li.dataset.k);
   const basesCon = lis('[data-a3-bases]').filter((li) => li.dataset.talles.split(';').some((t) => +t.split('|')[2] > 0)).map((li) => li.dataset.k);
   const basesSin = lis('[data-a3-bases]').filter((li) => !basesCon.includes(li.dataset.k)).map((li) => li.dataset.k);
@@ -115,12 +117,12 @@ await agregar();
 e = await estado();
 ok('pulsera: talle rechazado → "Sin stock" y pasa a otro con stock', e.base === 'crys' && e.talles.includes('19 cm (sin)') && e.talle && e.talle !== '19 cm' && /otro talle/.test(e.toast), `${e.talles.join(', ')} · elegido ${e.talle} · ${e.toast}`);
 
-// c) una pulsera que se queda sin talles (Broche de cristales circulares: solo 19 cm) sale de la lista y se elige otra
-await enA3(page, (raiz) => raiz.querySelector('.base[data-b="circ"]').click()); await espera(3000);
-FALLA.add(await varTalle('circ', '19 cm'));
+// c) una pulsera que se queda sin talles (Hojita crystal and rose: solo 20 cm; 2026-12-03, Broche de cristales circulares se agotó) sale de la lista y se elige otra
+await enA3(page, (raiz) => raiz.querySelector('.base[data-b="hoja"]').click()); await espera(3000);
+FALLA.add(await varTalle('hoja', '20 cm'));
 await agregar();
 e = await estado();
-ok('pulsera: sin ningún talle → la pulsera sale de la lista y queda otra elegida', !e.bases.includes('circ') && e.base && e.base !== 'circ' && /otra pulsera/.test(e.toast), `${e.bases.join(',')} · elegida ${e.base} · ${e.toast}`);
+ok('pulsera: sin ningún talle → la pulsera sale de la lista y queda otra elegida', !e.bases.includes('hoja') && e.base && e.base !== 'hoja' && /otra pulsera/.test(e.toast), `${e.bases.join(',')} · elegida ${e.base} · ${e.toast}`);
 
 // ── Armá tu oreja ──
 await irAOreja(page); await espera(5000);

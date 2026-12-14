@@ -5,7 +5,7 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url
 const require = createRequire(import.meta.url);
 const puppeteer = require('../../../node_modules/puppeteer-core');
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const K = process.argv[2] || 'pcgb';
+const K = process.argv[2] || 'pfvm';
 const DIR = path.join(AQUI, 'capturas', 'pares-ui'); fs.mkdirSync(DIR, { recursive: true });
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new',

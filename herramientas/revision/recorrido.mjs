@@ -13,7 +13,7 @@ const PAGINAS = [
   ['categoria-todos', '/todos-los-productos/?sort_by=created-descending'],
   ['categoria-pulseras', '/todos-los-productos/pulseras/?sort_by=created-descending'],
   ['categoria-dijes-gold', '/dijes-gold-para-cadenas/?sort_by=created-descending'],
-  ['producto-pulsera', '/productos/pulsera-silver-flower-454/'],
+  ['producto-pulsera', '/productos/pulsera-heart-cristales-3163/'],
   ['producto-charm', '/productos/jazmin-1940/'],
   ['producto-anillo', '/productos/anillo-flowers/'],
   ['pagina-cuidados', '/cuidados/'],

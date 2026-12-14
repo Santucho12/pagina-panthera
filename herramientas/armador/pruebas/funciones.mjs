@@ -32,14 +32,15 @@ const toastTxt = () => enA3(page, (raiz) => raiz.getElementById('toast').classLi
 const ini = await sel();
 ok('arranca con los charms de entrada (' + DE_ENTRADA.join(', ') + ') y sin "Tu combinación" a la vista', ini.join() === DE_ENTRADA.join() && await enA3(page, (raiz) => raiz.getElementById('paso3').hidden && !raiz.getElementById('ejemplo')), ini.join());
 // (desde 2026-11-11, pedido del usuario a otra sesión: siempre viene un talle marcado, el primero con stock)
+// (2026-12-03) la pulsera de entrada es la primera de la lista con stock (Silver Flower se agotó): ya no se espera 'silv' fijo
 const talleIni = await enA3(page, (raiz) => { const t = raiz.querySelector('.talle[aria-pressed="true"]'); return t ? t.textContent.trim() : ''; });
-ok('arranca con la pulsera elegida y un talle marcado' + (TALLE_ENTRADA ? ' (' + TALLE_ENTRADA + ')' : ''), await enA3(page, (raiz) => (raiz.querySelector('.base[aria-pressed="true"]') || {}).dataset?.b === 'silv' && !raiz.getElementById('paso2').hidden) && !!talleIni && (!TALLE_ENTRADA || talleIni.startsWith(TALLE_ENTRADA)), talleIni);
+ok('arranca con la pulsera elegida y un talle marcado' + (TALLE_ENTRADA ? ' (' + TALLE_ENTRADA + ')' : ''), await enA3(page, (raiz) => (raiz.querySelector('.base[aria-pressed="true"]') || {}).dataset?.b === (raiz.querySelector('.base') || {}).dataset?.b && !raiz.getElementById('paso2').hidden) && !!talleIni && (!TALLE_ENTRADA || talleIni.startsWith(TALLE_ENTRADA)), talleIni);
 await clicCharm(page, 'jaz'); await espera(1300);
 ok('sumar Jazmín', (await sel()).join() === DE_ENTRADA.concat('jaz').join(), (await sel()).join());
 
-await clicCharm(page, 'vali'); await espera(1300);
-ok('sumar con la tarjeta', (await sel()).includes('vali') && (await cuenta()) === DE_ENTRADA.length + 2);   // los de entrada + Jazmín + Valija (2026-11-15: ya no 3 fijos)
-if (!sinCdn) ok('el 3D tiene el charm sumado', ((await vivos3d()) || []).includes('vali'));
+await clicCharm(page, 'love'); await espera(1300);
+ok('sumar con la tarjeta', (await sel()).includes('love') && (await cuenta()) === DE_ENTRADA.length + 2);   // los de entrada + Jazmín + Love holográfico (2026-11-15: ya no 3 fijos)
+if (!sinCdn) ok('el 3D tiene el charm sumado', ((await vivos3d()) || []).includes('love'));
 
 await clicCharm(page, PRIMERO); await espera(700);
 ok('sacar tocando su tarjeta otra vez', !(await sel()).includes(PRIMERO));

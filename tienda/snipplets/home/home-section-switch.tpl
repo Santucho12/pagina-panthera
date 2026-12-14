@@ -25,7 +25,10 @@
 				// (2026-12-01, pedido: "la última foto que tengo en descargas como hero section, tanto en desktop como en mobile, quitar el video
 				// momentáneamente") Navidad: el hero es una FOTO (hero/navidad.webp; diseño en navidad.css). Para volver al video: foto = ''
 				// (y HERO_FOTO = '' en marca.js, que hace lo mismo en la vista previa).
-				var foto = "{{ 'panthera/hero/navidad.webp' | static_url }}";
+				// (2026-12-02, pedido: "en mobile usá la foto anterior en el hero") el celular tiene su propia foto (hero/navidad-m.webp)
+				// ?v=: la CDN (CloudFront) guarda la foto por su dirección y siguió dando la VIEJA a Chrome después de reemplazarla (2026-12-02).
+				// Si se cambia una foto conservando el nombre, subir este número.
+				var foto = (m ? "{{ 'panthera/hero/navidad-m.webp' | static_url }}" : "{{ 'panthera/hero/navidad.webp' | static_url }}") + '?v=20261202b';
 				if (foto) {
 					var im = document.createElement('img');
 					im.className = 'pnt-hero-foto-img'; im.alt = ''; im.decoding = 'async';

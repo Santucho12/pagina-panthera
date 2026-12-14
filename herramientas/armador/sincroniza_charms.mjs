@@ -182,8 +182,16 @@ if (flag('nuevos') && nuevos.length) {
     const raiz = d.og.replace(/^http:/, 'https:').replace(/-\d+-\d+\.(webp|jpg|png)$/, '');
     if (!raiz) { console.log(`  ✘ ${d.k}: sin foto (og:image)`); continue; }
     try {
-      await bajar(raiz + '-640-0.webp', path.join(AQUI, 'im_hd', d.k + '.webp'));
-      await bajar(raiz + '-1024-1024.webp', path.join(AQUI, 'im_1024', d.k + '.webp'));
+      // (2026-12-13) los productos viejos solo tienen la foto en .jpg (el .webp da 403): se baja el .jpg y se pasa a .webp
+      const bajaFoto = async (suf, dest) => {
+        try { await bajar(raiz + suf + '.webp', dest); } catch (e) {
+          const tmp = dest.replace(/\.webp$/, '.tmp.jpg'); await bajar(raiz + suf + '.jpg', tmp);
+          const q = spawnSync('python', ['-I', '-c', 'import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=95)', tmp, dest], { encoding: 'utf8' });
+          fs.unlinkSync(tmp); if (q.status !== 0) throw new Error('no pude pasar el .jpg a .webp: ' + q.stderr);
+        }
+      };
+      await bajaFoto('-640-0', path.join(AQUI, 'im_hd', d.k + '.webp'));
+      await bajaFoto('-1024-1024', path.join(AQUI, 'im_1024', d.k + '.webp'));
       fuentes[d.k] = raiz; buenos.push(d); console.log(`  ↓ ${d.k}: fotos bajadas`);
     } catch (e) { console.log(`  ✘ ${d.k}: no pude bajar la foto (${e.message})`); }
   }

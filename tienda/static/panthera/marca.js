@@ -2126,7 +2126,13 @@ window.PNT_RES = (function () {
         // vigilante miraba todo el carrito (barra incluida), se llamaba a sí mismo sin fin y congelaba la página al tocar + / −.
         function pintar() {
             var st = document.querySelector('.js-cart-subtotal');
-            var sub = st ? parseFloat(st.textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0 : 0;
+            var num = function (t) { return parseFloat(String(t || '').replace(/[^\d,]/g, '').replace(',', '.')) || 0; };
+            var sub = st ? num(st.textContent) : 0;
+            // (2026-12-03, con el 3x2) se descuentan las promociones del mismo carrito ("3x2 en todos los productos: -$95.200"): si no, con
+            // 3 productos de $60.000 decía "¡Ya tenés envío gratis!" con un total de $120.000. Mejor pedir de más que prometer de más.
+            var cont = st && (st.closest('.js-visible-on-cart-filled') || st.closest('.cart-totals-container'));
+            if (cont) { [].forEach.call(cont.querySelectorAll('.js-total-promotions .cart-promotion-price'), function (e) { sub -= num(e.textContent); }); }
+            if (sub < 0) { sub = 0; }
             var falta = Math.max(0, Math.ceil(tope - sub));
             var estado = sub > 0 ? (falta ? 'falta-' + falta : 'listo') : 'vacio';
             if (caja.getAttribute('data-estado') !== estado) {
@@ -2156,6 +2162,7 @@ window.PNT_RES = (function () {
             var vigila = function () {
                 var st = document.querySelector('.js-cart-subtotal'); if (!st) { return; }
                 obs.disconnect(); obs.observe(st, { childList: true, subtree: true, characterData: true });
+                var pr = document.querySelector('.js-total-promotions'); if (pr) { obs.observe(pr, { childList: true, subtree: true, characterData: true }); }   // (2026-12-03) y los descuentos
                 if (st.parentNode) { obs.observe(st.parentNode, { childList: true }); }
             };
             var obs = new MutationObserver(function () { pintar(); vigila(); });
@@ -2211,7 +2218,9 @@ window.PNT_RES = (function () {
         // momentáneamente") Navidad: el hero es una FOTO. En la tienda la pone el script temprano (home-section-switch.tpl); acá se arma
         // si no está (la vista previa trae el script publicado, con el video: se cambia por la foto). Para volver al video: HERO_FOTO = ''
         // (y foto = '' en el script temprano).
-        var HERO_FOTO = 'navidad.webp';
+        // (2026-12-02, pedido: "en mobile usá la foto anterior en el hero") el celular tiene su propia foto (navidad-m.webp)
+        var HERO_FOTO = 'navidad.webp', HERO_FOTO_M = 'navidad-m.webp';
+        if (HERO_FOTO && movilHero && HERO_FOTO_M) { HERO_FOTO = HERO_FOTO_M; }
         if (!caja) {
             if (!sc) { return; }
             caja = document.createElement('div');
@@ -2234,6 +2243,10 @@ window.PNT_RES = (function () {
             foto.setAttribute('fetchpriority', 'high');
             foto.src = base + HERO_FOTO;
             caja.insertBefore(foto, caja.firstChild);
+        } else if (HERO_FOTO && base) {
+            // la puso el script temprano: si es una versión publicada que todavía no elige la del celular, se cambia acá
+            var puesta = caja.querySelector('.pnt-hero-foto-img');
+            if (puesta && puesta.getAttribute('src') && puesta.getAttribute('src').indexOf(HERO_FOTO) < 0) { puesta.src = base + HERO_FOTO; }
         }
         if (HERO_FOTO) {
             document.documentElement.classList.add('pnt-hero-foto');
@@ -3528,7 +3541,8 @@ function siguienteDe(fila) {
         '<path d="M19 5L5 19M7.5 9a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM16.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>',
         '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
         '<path d="M2 6h12v10H2zM14 9h4l3 3v4h-7zM6.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>',
-        '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'
+        '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+        '<path d="M20 12v8H4v-8M2.5 7.5h19V12h-19zM12 20V7.5M12 7.5H8a2.25 2.25 0 010-4.5c2.8 0 4 4.5 4 4.5zM12 7.5h4a2.25 2.25 0 000-4.5c-2.8 0-4 4.5-4 4.5z"/>'     // regalo: la promo (3x2)
     ];
     function nodo(tag, cls, txt) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (txt) { e.textContent = txt; } return e; }
     function numero(t) { return parseFloat(String(t || '').replace(/[^\d,]/g, '').replace(',', '.')) || 0; }
@@ -3546,13 +3560,16 @@ function siguienteDe(fila) {
         var cuotas = /(\d+\s*y\s*\d+|\d+)\s*cuotas\s*sin\s*inter[eé]s/i.exec(barra);
         var envio = /env[ií]o\s+gratis[^$]*\$\s*([\d.]+)/i.exec(barra);
         var lista = [];
+        // (2026-12-03) la promo de la tienda primero (hoy "3x2 en todos los productos", PNT_PROMO); con ella no va "Atención por WhatsApp" (siguen 4)
+        var promo = window.PNT_PROMO && PNT_PROMO.grande;
+        if (promo) { lista.push({ t: promo, x: PNT_PROMO.bajada ? PNT_PROMO.bajada.charAt(0).toUpperCase() + PNT_PROMO.bajada.slice(1) : '' }); }
         if (transf) { lista.push({ t: transf + '% OFF', x: 'Pagando con transferencia' }); }
         if (cuotas) { lista.push({ t: cuotas[1].replace(/\s+/g, ' ') + ' cuotas', x: 'Sin interés' }); }
         if (envio) { lista.push({ t: 'Envío gratis', x: 'Superando los $' + envio[1] }); }
-        lista.push({ t: 'Atención por WhatsApp', x: 'Escribinos con cualquier duda' });
+        if (!promo) { lista.push({ t: 'Atención por WhatsApp', x: 'Escribinos con cualquier duda' }); }
         return lista;
     }
-    var ICONO_DE = function (t) { return /OFF/.test(t) ? 0 : /cuotas/.test(t) ? 1 : /Env/.test(t) ? 2 : 3; };
+    var ICONO_DE = function (t) { return /\dx\d/i.test(t) ? 4 : /OFF/.test(t) ? 0 : /cuotas/.test(t) ? 1 : /Env/.test(t) ? 2 : 3; };
 
     // Bloques de "Todos los productos"
     var IG = 'https://instagram.com/panthera.ok';

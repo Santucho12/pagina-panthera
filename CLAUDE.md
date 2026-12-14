@@ -46,9 +46,10 @@ Mismo flujo que `../Pagina web BS23` (ahí sí se sube; acá no).
 - **Excepción de WhatsApp (pedida el 2026-11-09):** el botón flotante y el cartel de WhatsApp (sección 6 de `marca.css`)
   usan los verdes de WhatsApp como Signos/BS23 (#25D366, cabecera #075E54, respuesta verde claro, tildes azules).
   Se probó la cabecera en rosa y el usuario pidió volver al verde.
-- **Excepción de Navidad (pedida el 2026-12-01, con imágenes de referencia):** los dibujos navideños (arbolito, bastón, chupetín, caramelo,
+- **Excepción de Navidad (pedida el 2026-12-01; desde el 2026-12-02 YA NO HAY DIBUJOS, solo nieve: ver "🎄 Navidad" al final):** los dibujos navideños (arbolito, bastón, caramelo,
   gorro de Papá Noel) van con sus colores de siempre (rojo, verde, blanco). Solo esos dibujos (variables `--pnt-ic-*` de navidad.css); el
-  resto de lo navideño (nieve, bolas, moño, cartel) va con la paleta. Ver "🎄 Navidad" al final.
+  resto de lo navideño (nieve, bolas, moño, cartel) va con la paleta. **Nunca chupetines** y los dibujos **solo en el hero y en el título
+  de las categorías** (2026-12-02). Ver "🎄 Navidad" al final.
 
 Tokens al principio de `tienda/static/panthera/marca.css` (--pnt-rosa, --pnt-dorado, --pnt-*-hover, --pnt-blanco,
 --pnt-texto, --pnt-gris). Nunca inventar tonos. Al copiar algo de Signos o BS23, traducir sus colores a estos.
@@ -707,7 +708,7 @@ reales (`Input.dispatchTouchEvent`; `synthesizeScrollGesture` NO mueve la págin
   el usuario: *"yo no te pedí eso, te pedí que directamente hablaras del 50 %"*). No volver a agregarlos.
   Celular: a todo el ancho y 160 px sobre el borde visible: arriba del botón de WhatsApp, que Lima sube 60 px mientras está el aviso de cookies.
   Aviso de cookies en una fila, con el texto corto "Al navegar aceptás el uso de cookies." (`snipplets/notification.tpl`). En celular,
-  "Los más elegidos" va antes de los banners de categorías (CSS `order`). Franja rosa **quieta** con "50% OFF en toda la tienda"
+  ~~"Los más elegidos" va antes de los banners de categorías~~ (sacado el 2026-12-02: ver "🎄 Navidad", al final). Franja rosa **quieta** con "50% OFF en toda la tienda"
   (`CAMPANA_FRANJA` al principio de `franja()` en marca.js; vacía = vuelve la franja en movimiento con los textos del panel).
 - Tarjeta roja del inicio y franja SALE de /ofertas/: "Hasta 50 %" por `OFERTAS_HASTA = 50` (pedido del usuario en otra sesión). Si ese 50
   sale de OFERTAS_HASTA, la franja SALE dice solo "Hasta 50% off": sin el "+10 % extra en transferencia", que al lado se leía como 60 %.
@@ -766,7 +767,10 @@ lo que hable de 50% de descuento por esto: 3x2 en todos los productos, combinás
 interés"*; después: efectos que aparezcan cada tanto (gorrito, dulces), "utilizá estos" (referencias: arbolito, dulces, gorro de Papá Noel
 rojo) "flotando por la web… en lugar de estos" (los copos de los títulos), "quitá estas luces" y "que cada tantos segundos aparezca uno de
 estos en un costado de la pantalla, grande, moviéndose, y se vaya". Respaldo de antes: `respaldos/2026-12-01-antes-de-navidad/` (con la foto original).
-- **Hero = foto** (`static/panthera/hero/navidad.webp`, 1066×1600, la WhatsApp del 1/12 de Descargas) en vez del video. La pone el script
+- **Hero = foto** (`static/panthera/hero/navidad.webp`) en vez del video. **Desde el 2026-12-02 (pedido: "usá la última foto que tengo en
+  descargas tanto para el hero en mobile como en desktop") es "Elegancia en rosa y dorado.png"** (1024×1536, la misma escena más abierta; reemplazó a "Lujo sutil con Panthera Universe" el mismo día:
+  mesa, caja, bolsa y café), con el MISMO nombre de archivo (la plantilla publicada lo pide así) y el mismo encuadre; la anterior (la WhatsApp
+  del 1/12, 1066×1600) está en `respaldos/2026-12-02-antes-de-foto-hero-nueva/`. **Publicada el 2026-12-02.** La pone el script
   temprano (`home-section-switch.tpl`, variable `foto`) y, en la vista previa (trae el script publicado, con video), `heroVideo()` de marca.js
   (`HERO_FOTO`). **Para volver al video: `foto = ''` y `HERO_FOTO = ''`.** La foto pone `html.pnt-hero-andando` al cargar (los 3D lo esperan).
   Compu/tablet: foto a la derecha (58 % / 54 % del ancho) fundida con un fondo rosa con destellos; el cartel centrado en la parte rosa (con la
@@ -781,19 +785,198 @@ estos en un costado de la pantalla, grande, moviéndose, y se vaya". Respaldo de
   sacar la Navidad: quitar esas dos líneas** (y volver el hero al video, arriba).
   - Nieve: dos capas con baldosas de copos al azar (600 y 440 px) que caen con `transform` (no un elemento por copo); en el hero y en el pie
     (rosa y dorada). Bolas colgando en el hero (compu): una pieza cada una (hilo + bola en fondos); se hamacan 6 veces y quedan quietas.
-  - **Dibujos** (arbolito, bastón, chupetín, caramelo, gorro rojo y grupo de dulces): propios, en el estilo de las referencias del usuario,
+  - **Dibujos** (arbolito, bastón, caramelo, gorro rojo y grupo de dulces): propios, en el estilo de las referencias del usuario,
     con sus colores de siempre (rojo/verde/blanco): **excepción a la paleta pedida por el usuario**. Son las variables `--pnt-ic-*` de
-    navidad.css (SVG en data URI). En los títulos de secciones y listados, uno por sección, QUIETOS.
+    navidad.css (SVG en data URI).
+  - **Cambios del 2026-12-02 (PUBLICADOS el 2026-12-02)** — no deshacer: **sin chupetines** en ningún lado ("estos no quiero que los uses
+    más": se borró `--pnt-ic-chupetin`; el grupo que asoma detrás del cartel ahora es el bastón + un gorro de Papá Noel: "quitá el dulce de la derecha y el de la izquierda, el del medio dejalo, y poné al lado suyo un gorro"). **Los
+    dibujos SOLO en el hero y en las categorías** ("los iconos/emojis solo en el hero y en las categorías de los productos, no en
+    detalles"): queda el arbolito en el título de las páginas de categorías (`body.template-category .page-header .h1`); ningún título
+    del inicio, de la ficha (reseñas, "Te va a interesar") ni de la búsqueda, y la franja rosa sin copitos. Antes de esa regla el usuario
+    había pedido gorrito en "Armá tu combinación de aritos", árbol en "Armá tu pulsera" y quitar los de Disney, Cómo cuidar, Visitanos y
+    Seguinos en redes: la regla general los dejó a todos sin dibujo. **Después pidió dos excepciones:** gorro de Papá Noel en "Los más elegidos" y arbolito a la izquierda del "Precio antes" del título de Ofertas ("No los dejes escapar"). Respaldo: `respaldos/2026-12-02-antes-de-foto-hero-nueva/`.
   - **Luces bajo la barra: hechas y sacadas** (pedido: "quitá estas luces"). No volver a ponerlas.
   - **Sorpresas** (`SECUENCIA` en navidad.js): la primera a los 6 s y después cada 15–22 s; una de cada dos es un **dibujo GRANDE que se asoma
     por un costado, se mueve y se va** (con el cartel a la vista: en compu entra por el lado de la foto, en celular por debajo del cartel); las
     otras: **gorrito rojo sobre la P del logo**, dibujos que **suben flotando**, bastón, regalo que se abre, caramelo que pasa rodando, estrella
-    fugaz y nevada corta. Nunca con una ventana, el menú, el buscador o "Ordenar" abiertos, ni mientras se escribe; no en /comprar. No tapan
+    fugaz y nevada corta. **Desde el 2026-12-02 salen solas SOLO las figuras (arbolito, gorro y bastón, `FIGURAS` en navidad.js: "que aparecieran de vez en cuando en la pantalla unos segundos y se fueran"): dos veces una grande que se asoma y una vez varias flotando, en TODO el inicio y en las categorías (no en la ficha, carrito, cuenta ni búsqueda)**; las otras quedan solo para probar con `?pntsorpresa=`. (Un rato antes se habían limitado al hero; la
+    restricción se sacó.) Nunca con una ventana, el menú, el buscador o "Ordenar" abiertos, ni mientras se escribe. No tapan
     clics. Probar una: `?pntsorpresa=asoma` (gorro, flotan, baston, regalo, caramelo, estrella, copos) o `PNT_NAVIDAD.sorpresa('asoma')`.
 - **Fluidez (medido con traza de Chrome, página quieta):** cada animación que no para hace recalcular, EN CADA CUADRO, ese elemento y todo lo de
   adentro (en esta página cuesta ~0,2–0,3 ms por pieza). Por eso: dibujos de los títulos quietos, el cartel flota 4 veces y queda quieto, y el
   moño, los copos y las bolas son una sola pieza (fondos). Pasados ~30 s cuesta lo mismo que sin Navidad (1,1 s de estilos cada 4 s, cuadros completos).
 - Pruebas: `herramientas/revision/hero-campana.mjs` (9 tamaños, sin choques con WhatsApp, cookies ni la barra; ya lee el "3x2"), capturas en compu,
   notebook, tablet y 5 celulares, sin errores de JavaScript.
-- ⚠️ **La tienda todavía NO tiene esta promo** (MCP, 2026-12-01): ninguna promoción cargada (falta el 3x2), el descuento por transferencia es 10 %
-  (no 20 %) y los productos siguen con −40 % (precio anterior). Eso se configura en el panel; las tarjetas, la ficha y los bloques toman esos datos.
+- ~~La tienda todavía NO tiene esta promo (2026-12-01)~~ → **Desde el 2026-12-03 la tienda SÍ la tiene** (revisado en la tienda pública):
+  etiqueta "3x2" en todas las tarjetas y **probado en un carrito real** (3 productos $293.600 → total $198.400: el más barato gratis; carrito
+  vaciado después), 20 % por transferencia en todos, **sin el −40 %** (ya no hay precio anterior: los precios subieron ×1,667, p. ej. pulseras
+  $81.400 → $135.600) y 3 cuotas sin interés hasta ~$98.000 / **6 desde ~$100.000** (dato de Mercado Pago de cada producto).
+- **Armadores el 2026-12-03:** `revisa_armadores.mjs --aplicar` pasó todos los precios al precio nuevo y actualizó stock (volvieron: Mickey Shine,
+  Luciérnaga, Huella crystal, Stars, Corazón pink mini; Heart cristales 19 cm y Cierre árbol family 18/19 cm). Local, **sin subir**; respaldo en
+  `respaldos/2026-12-03-armadores-antes-de-precios-sin-40/`. Con Mickey Shine de vuelta, la combinación de entrada vuelve a ser Painter + Mickey
+  Shine + Stitch y el póster (`data-poster-de` "pain,mmre,stit") ya no coincide: regenerarlo con `pruebas/poster.mjs` (necesita la vista previa).
+  ~~Faltan en los armadores 29 charms y 6 pulseras~~ → **sumados el mismo día** (ver "Actualización del 2026-12-03", al final).
+
+## 🔄 Actualización del 2026-12-03 (pedido: "arreglá todo eso y actualizalo todo… revisá toda la web y pulila") — PUBLICADO
+Subida autorizada por el usuario con el OK doble y, para esta tarea, "Sí, y lo demás sin preguntar" (vale solo para esta tanda).
+- **Precios y stock de los armadores** con `revisa_armadores.mjs --aplicar` (la tienda sacó el −40 %: precios ×1,667). Publicado primero (urgente).
+- **29 charms nuevos** (`sincroniza_charms.mjs --nuevos` + a mano): tral, micx, gati, bell, brux, minx, arbg, magm, min2, gala, arie, prin, cohe,
+  mic2, lilo, blue, cenx, cade, olaf, prit, corr, avio, cari, micc, floc, infi, the, gat2, dog. Lo que el script hizo mal y se corrigió:
+  nombres crudos ("bella y bestia-1931" → "Bella y Bestia"; repetidos con otro: "Travel lover silver", "Brújula colgante", "Princesa
+  Cenicienta"), **tipo** (las figuras con el agujero en la cabeza son cuentas `c` con `ag` 0,32–0,47 y `alto` 0,62; Gatitos, Corazón con alas
+  y Árbol galaxia son colgantes), Tiana a "Disney", Cadena de seguridad estrellita con `hueco: 'no'` (como la de Mickey). **Fondo negro:**
+  Árbol galaxia y Blue star venían sobre negro → `<k>-original.webp` + fondo blanco con rembg y recorte de nuevo (Blue star con `--ia`).
+  **Fotos .jpg:** Gatito ovillo y Dog lover (productos viejos) solo existen en `.jpg` en el CDN (el script pide `.webp` → 403): bajadas a mano.
+- **6 pulseras nuevas** con su cierre modelado en 3D (`armar3d-escena.js`, "Seis pulseras más"; fotos en `herramientas/armador/referencias/`):
+  Silver Flex (`liso`, barril liso), Hojita crystal and rose (`hojas`: barril grabado con hojas, piedritas y una hoja rosé + una de plata
+  colgando), Flores white (`flores`: pétalos de esmalte blanco, piedrita amarilla y margarita colgando), Cierre Star (`estrella`: estrella de
+  pavé), Stars (`tbarra`: estrella calada con pavé y barra en T) y Luna con estrellas (`luna`: medialuna de esmalte azul noche con piedras y dos
+  estrellitas colgando). Miniaturas en `arma/bases/<k>.webp` (foto del producto recortada, fondo blanco). Los talles de STARS en la tienda dicen
+  "17 CM"/"18CM": en armar.tpl van "17 cm" y la tienda los acepta igual (probado con un carrito real, vaciado después).
+- **Póster de la pulsera regenerado** (Mickey Shine volvió: entrada = Heart cristales 19 cm + Painter, Mickey Shine, Stitch).
+- **Precios en los armadores:** sin precio anterior dicen "$X lista" (como las tarjetas de la tienda), no "Ahora $X". **Cuotas según el monto**
+  (`CUOTAS` en armar3d.js y oreja3d.js, a mano en oreja: repetir si se regenera): salen de `installments_data` de las tarjetas de la página y, de
+  respaldo, de `data-cuotas="100000:6"` en armar.tpl / oreja.tpl (en el inicio todas las tarjetas valen menos de $100.000). Si la tienda cambia
+  las cuotas, cambiar ese atributo. Hoy: 3 sin interés y 6 desde ~$100.000 (dato de Mercado Pago de cada producto).
+- **Bloques de los listados:** el primer beneficio es la promo de la tienda (`PNT_PROMO.grande`, "3x2 · En todos los productos", ícono de regalo);
+  con promo no va "Atención por WhatsApp" (siguen 4).
+- Pruebas puestas al día (las bases que hay hoy en `comun.mjs`; `funciones.mjs` ya no espera Silver Flower; `stock.mjs` sabe de `NO_VAN` y usa
+  Hojita en vez de Broche circular): funciones 23 ✔, stock ✔, oreja 8 ✔. `recorrido.mjs` revisa la ficha de Heart cristales (Silver Flower se agotó).
+- Revisado en toda la tienda (compu y celular): cartel, franja, tarjetas (etiqueta "3x2", "$X lista", 20 %, 3/6 cuotas), "No los dejes escapar"
+  (los 6 productos de la categoría Ofertas: ya ninguno tiene precio anterior), página Ofertas, ficha (envío gratis, "¡Llevá 3 y pagá 2!"),
+  listados, carrito; sin errores de JavaScript. Respaldos: `respaldos/2026-12-03-*`.
+- ⚠️ La subida por FTP con curl puede cortarse ("schannel: failed to receive handshake"): sube-arg.mjs se frena en el primer error; retomar
+  desde ese archivo y verificar los ya subidos (copia que solo baja y compara: `verifica-arg.mjs` del scratchpad de esa charla).
+- Cómo terminó: 104 archivos publicados (102 de los armadores + marca.js y layout.tpl, `panthera_v` '20261203b'). La verificación por FTP la
+  cortó Claude Code por falta de memoria; se comprobó por la web: los 99 archivos estáticos publicados miden lo mismo que los locales y la
+  página trae las 6 pulseras, los 29 charms, `data-cuotas` y el póster nuevo. La vista previa (localhost:5700) quedó APAGADA por falta de
+  memoria: no prenderla sin que el usuario lo pida.
+- **Segunda revisión (2026-12-03, "revisá todo de vuelta"), en la tienda real:** 100 links internos + los 5 productos de Mundo Disney abren
+  páginas reales (ojo: Tiendanube contesta 200 a lo oculto/agotado; la marca es `<body class="… template-404">`); armador con las 6 pulseras
+  nuevas y charms nuevos, ficha (Olaf: "6 cuotas sin interés de $17.100"), carrito con "3x2 en todos los productos: −$X" y sin errores de JS.
+  **Arreglado (marca.js `barraEnvio`, local hasta que se suba):** la barra de envío gratis contaba el subtotal ANTES del 3x2 (`.js-cart-subtotal`)
+  y con 3 productos de ~$56.000 decía "¡Ya tenés envío gratis!" con un total de $115.400. Ahora resta los descuentos de promociones del mismo
+  carrito (`.js-total-promotions .cart-promotion-price`) y también vigila ese bloque. Probado con un carrito real (vaciado): "Te faltan $34.600".
+  **Publicado** (`panthera_v` '20261203c'). "No los dejes escapar" queda como está (decisión del usuario: con los 6 productos de Ofertas aunque
+  ninguno tenga precio anterior).
+- **Carrito lateral con el 3x2 (2026-12-04, publicado, `panthera_v` '20261204a'):** la etiqueta "Llevá 3 y pagá 2" que Tiendanube pone en cada
+  ítem pisaba el nombre. El carrito lateral es nuestro (`.pnt-cp`) y muestra `/comprar/?pnt-panel=1` en un **iframe** (`html.pnt-en-panel`);
+  cada ítem es una grilla (marca.css sección 16) y la etiqueta y el nombre estaban los dos en `grid-row: 1`. Ahora la etiqueta tiene su fila
+  (1), el nombre la 2 y cantidad/precio la 3 (foto `span 4`); píldora en el rosa intenso, como la "3x2" de las tarjetas. La página del carrito
+  no tenía el problema. Chequeo con Playwright (`playwright-core` instalado en el scratchpad de esa charla, no en el proyecto): mide si la
+  etiqueta pisa el nombre en el lateral (compu y celular) y en la página; antes 6 pisaban, ahora 0. Para revisar el lateral hay que entrar al
+  iframe (`page.frames()` con `pnt-panel=1`).
+## 🔄 Armadores al día otra vez (2026-12-07, pedido: "revisá si hay algún producto desfasado… que estén al día") — PUBLICADO
+- **Stock** (`revisa_armadores.mjs --aplicar`, publicado primero con el OK doble): 6 pulseras, 7 charms, 10 aritos/pares; agotados/borrados:
+  charms Dreams y Lilo y Stitch doble chapita, aritos Flor turquesa y Emoticon con estrellitas, par Argollitas infladas chicas. Precios: sin
+  cambios. **Talles nuevos de una pulsera NO los suma el script**: Cierre de rosa 20 y 21 cm se agregaron a mano (variantes del data-variants).
+- **21 charms nuevos** (23 en la tienda; "Bambi" = "Bambi y conejo" y los dos "Pasaporte" son el mismo producto repetido: quedó uno de cada uno).
+  ⚠ `sincroniza_charms.mjs --nuevos` corre `recorte.py --ia` con TODAS las fotos chicas juntas: si Real-ESRGAN se corta (pasó en la 8.ª, por
+  memoria de la placa) se pierden las siguientes y las ya hechas quedan **sin contorno y con `asp` 0,9**. Arreglo: escalar de a una
+  (`realesrgan-ncnn-vulkan.exe -i esrgan/<k>-in.png -o esrgan/<k>-x4.png -n realesrgan-x4plus -s 4 -t 128`), rehacer el recorte de las
+  incompletas (`PNT_SALIDA_ARMA=… python recorte.py k1,k2 --liviana --ia`) y volver a correr `--nuevos` para las que faltan.
+  ⚠ **El script reescribe armar.tpl entero al terminar con lo que leyó al arrancar**: no editar armar.tpl mientras corre (se pierde).
+  Datos corregidos a mano (como siempre): nombres sin el número, figuras con agujero en la cabeza = cuentas `c` (`ag` 0,35–0,42, `alto` 0,62:
+  Mickey y Minnie navideños, Bob Esponja, Skater boy, Nena con trenzas), colgantes `d` (Sol, Olaf colgante, Wall-E, Bambi navideño,
+  Ratatouille, Pasaporte), Cadena de seguridad cristales como la otra (`hueco: 'no'`). Nombres SIN comillas dobles (van en `data-n="…"`).
+- **5 pulseras nuevas**: Cierre corazón con circonio (`corazonLiso`: corazón de plata abombado con piedras sueltas), Rígida cierre flor
+  (`florBlanca` + `cadena: 'rigida'`), y tres **torzadas** (`cadena: 'torzada'`): Flex Crystal (`barril`), Heart cristales (`corazon`) y Cierre
+  Minnie (`minnie`: cabeza y orejas de plata abombadas, cara de esmalte negro, moño con pavé). **La cadena torzada** es un modo del shader de la
+  cadena (`uTorza`, FRAG_SNAKE en armar3d-escena.js): 3 hebras en espiral (paso 0,46) con surcos y una de cada dos más mate; sin topes con rosca.
+  `cadena` va en la fila de la pulsera (armar.tpl → `data-cadena` → armar3d.js `leeDatos` → `ponBase`). Los cierres finos van adelantados
+  (`florBlanca` 0,055 y `minnie` 0,05) para que la cadena pase por detrás y no por delante de la cara.
+- Póster regenerado: la entrada ahora es Heart cristales **18 cm** (volvió a tener stock) + Painter, Mickey Shine, Stitch. La vista previa se
+  prendió con permiso del usuario. Pruebas: funciones ✔, stock ✔, oreja 8 ✔, enhebrado de los 21 ✔. `comun.mjs` ya tiene las 16 pulseras.
+- Publicado el 2026-12-07 (75 archivos, `panthera_v` '20261207a'; respaldo `respaldos/2026-12-07-publicado-antes-de-subir-2/`) y comprobado en
+  la tienda real con Playwright (las pulseras nuevas se eligen con su talle, charms nuevos en la pulsera, 6 cuotas, sin errores de JS).
+- `revisa_fotos_armadores.mjs` ese día: 185 de 200 con la foto de origen intacta. Huella crystal y Stars tenían mal anotado el origen en
+  `herramientas/armador/fuentes.json` (decía la foto de Luciérnaga; los recortes SÍ eran los correctos): corregido. **Ear cuff Shine silver**
+  tiene foto nueva en la tienda (puesto en la oreja, 30/11): es la misma pieza, el recorte del armador sigue valiendo (no hace falta rehacerlo).
+- **Revisión completa siguiente (mismo día, "¿estamos 100% al día?"): TODO AL DÍA, nada para cambiar.** `revisa_armadores.mjs`: ningún precio ni
+  stock distinto, ningún agotado nuevo, ningún producto nuevo (solo faltan los 2 repetidos que se dejaron afuera a propósito: el 2.º "Pasaporte"
+  y "Bambi" 4184). Catálogo entero (259 productos visibles, recorriendo todas las páginas de /todos-los-productos/): sin precio anterior, 20 %
+  por transferencia en todos, 6 cuotas sin interés en los de $100.000 o más (66) y 3 en el resto (193), ninguno sin stock a la vista; etiqueta
+  "3x2" en las tarjetas y "¡Llevá 3 y pagá 2!" en la ficha (promo activa). Ofertas: sus 6 productos; los 5 links de Mundo Disney andan.
+  Para contar etiquetas de promo en el HTML: `js-promotion-label` (el regex con `<span>` adentro no coincide).
+
+- Finales de línea: `marca.js` y `oreja3d.js` quedaron en LF (los editó un script de Python que abría el archivo en modo texto). Funcionan igual
+  y así están publicados. En los scripts que editan archivos, abrir con `newline=''` para no cambiar los finales de línea.
+- **Más pedidos del 2026-12-02 (PUBLICADOS el 2026-12-02, con el OK doble del usuario: "subilo por ftp" → "¿Estás seguro?…" → "si"):**
+  - **Celular con su propia foto:** "en mobile usá la foto anterior" → `hero/navidad-m.webp` ("Lujo sutil con Panthera Universe"); compu sigue con
+    `hero/navidad.webp` ("Elegancia en rosa y dorado"). La elige el script temprano (`home-section-switch.tpl`, `m ? navidad-m : navidad`) y, en la
+    vista previa o si la plantilla publicada es vieja, `HERO_FOTO_M` de marca.js (cambia la foto si no es la del celular).
+  - **Cartel: otra entrada** ("no me gusta esa"): ya no "se pone de pie"; aparece como un regalo (`pnt-hon-entra`: sube apenas desde un 86 %,
+    rebote suave…) y "no me gusta la animación, debe ser más clean" → **solo fundido + sube 14 px, sin rebote, sin desenfoque y SIN flotar después**. **En celular, apenas más chico** (`--e: 0.92`, desde arriba) y **apenas más abajo** (`--cartel-arriba` 128 → 140 px).
+  - **Orden del inicio en celular = el de compu** ("se están viendo antes los más elegidos que las categorías, eso no está bien"): se sacó la
+    regla de paginas.css (e) que adelantaba "Los más elegidos" en celular. Hero → categorías → Los más elegidos.
+  - Subido el 2026-12-02 (solo estos 8, uno por uno con curl por FTP; respaldo de lo que había publicado en `respaldos/2026-12-02-publicado-antes-de-subir/`; comprobados bajándolos de nuevo): `layouts/layout.tpl` (panthera_v '20261202a'), `snipplets/home/home-section-switch.tpl`,
+    `static/panthera/{navidad.css,navidad.js,marca.js,paginas.css}` y `static/panthera/hero/{navidad.webp,navidad-m.webp}`.
+  - **Las figuras que aparecen cada tanto NUNCA salían solas** (error del código de Navidad del 1/12): `ocupado()` buscaba `.js-modal-open`, que
+    es la clase de los BOTONES que abren ventanas (siempre están en la página). Ahora busca solo `.modal-show` (ventana abierta de verdad).
+    Pedido: "que se vean por encima de todo en la pantalla, en los bordes" + "más pequeños y apenas más sutiles en movimiento y velocidad":
+    solo la figura que se asoma por un borde (`SECUENCIA = ["asoma"]`; arbolito, gorro o bastón), la primera a los 4 s y después cada 25–40 s
+    ("tienen que tardar más entre sí"),
+    `z-index: 100000`, ~60 % del tamaño anterior (15 % / 21 % del alto, hasta 110 / 190 px), balanceo de ±9° (era ±26°) y **3,2 s en pantalla** ("deben estar menos tiempo, aparecer rápido e irse": entran en ~0,45 s y se van en ~0,5 s).
+    Probar en la consola: `PNT_NAVIDAD.sorpresa("asoma")`.
+  - **Foto de compu vieja en la tienda real después de subir (2026-12-02):** la CDN (CloudFront) guarda copias distintas según el pedido: a curl
+    le daba la foto nueva y a Chrome la VIEJA (mismo nombre, sin versión en la dirección). Arreglo, subido con otro OK doble: la dirección de la
+    foto lleva `?v=20261202b` (home-section-switch.tpl). **Si se cambia una foto (o cualquier archivo pedido sin `?v=`) conservando el nombre,
+    subir ese número o usar un nombre nuevo.** Respaldo de la plantilla anterior: `respaldos/2026-12-02-publicado-antes-de-subir-2/`.
+  - **Celular, después (2026-12-02):** el cartel lleva los mismos dibujos que en compu ("poné los mismos íconos y emojis que tiene desktop en los
+    mismos lugares"): arbolito asomando a la izquierda abajo y bastón + gorro arriba a la derecha, más chicos; el cartel quedó al 90 % (`--e`)
+    para que el arbolito entre. La foto del celular empieza más abajo (`top: calc(120px + 11svh)`: "que la mano y la bolsita se vean más abajo,
+    que el café casi ni se vea"). `panthera_v` → '20261202b'.
+  - **Hero de celular más corto (2026-12-02, "la foto del hero en mobile es demasiado alta… que apenas se vea hasta donde termina el plato del
+    café"):** con la foto, el hero mide `calc(765px + 11svh)` (termina ~645 px debajo del comienzo de la foto; el plato termina a ~631); antes
+    era la pantalla + 160 px (paginas.css 20, sigue para el video). Cartel a 150 px ("apenas más abajo"). `panthera_v` → '20261202c'. **Publicado el 2026-12-02** (navidad.css + layout.tpl, con el OK doble; respaldo en `respaldos/2026-12-02-publicado-antes-de-subir-4/`; comprobado en la tienda real: hero de 838 px en 390×664 y cartel a 150 px).
+  - **Figuras que aparecen solas: SACADAS (2026-12-02, pedido: "esos emojis y esos iconos que te pedí que aparecieran en la pantalla de vez
+    en cuando y se muevan: no me gusta, quitalos, tanto en desktop como en móvil").** `SALEN_SOLAS = false` en navidad.js: no sale ninguna
+    sola, en ningún tamaño (todo lo de arriba sobre "Sorpresas" queda como registro). Siguen los dibujos quietos del cartel, de las categorías,
+    de "Los más elegidos" y del título de Ofertas, y `?pntsorpresa=` para probar una a mano. No volver a prenderlas sin pedido.
+  - **Cartel de celular a 160 px** (`--cartel-arriba`, "apenas más abajo el cartel en mobile"; era 150). `panthera_v` → '20261202d'. Estos dos
+    cambios (navidad.js, navidad.css, layout.tpl) **publicados el 2026-12-02** con el OK doble (respaldo en `respaldos/2026-12-02-publicado-antes-de-subir-5/`; comprobado en la tienda real: 0 figuras en compu y celular, cartel a 160 px).
+  - **Cartel de celular a 170 px** (`--cartel-arriba`, "volverlo al tamaño que tenía antes, pero bajar un poquito su posición"; era 160). Se
+    probó achicarlo al 80 % y el usuario aclaró que quería "más abajo, apenas más abajo": el tamaño sigue en 90 % (`--e: 0.9`).
+    `panthera_v` → '20261202e'. **Publicado el 2026-12-02** (respaldo `respaldos/2026-12-02-publicado-antes-de-subir-6/`; comprobado en la tienda real: cartel a 170 px).
+  - **Hero de celular 20 px más corto** ("recortar apenas más su altura, quitar lugar desde abajo… 20 píxeles"): `calc(745px + 11svh)` (era
+    765): 818 px en 390×664; termina justo en el borde de abajo del plato del café. `panthera_v` → '20261202f'. **Publicado el 2026-12-02** (respaldo `respaldos/2026-12-02-publicado-antes-de-subir-7/`; comprobado en la tienda real: 818 px).
+  - **Otros 20 px menos** (2026-12-03, "al hero en mobile quitale 20px de altura, de abajo; recortá el café"): `calc(725px + 11svh)` → 798 px en
+    390×664; el corte pasa por el plato del café. `panthera_v` → '20261203d'. **Publicado el 2026-12-03** con el OK doble (respaldo
+    `respaldos/2026-12-03-publicado-antes-de-subir-5/`; comprobado en la tienda real: 798 px).
+  - **SOLO NIEVE (2026-12-02, pedido: "quitá todos los dibujitos, iconos, emojis, todo lo que hicimos de Navidad. Simplemente dejá la nieve
+    cayendo, lo único")** — no volver a poner ningún dibujo sin pedido. Sacados: arbolito y bastón + gorro detrás del cartel, moño del cartel,
+    copos dorados a los lados de "NAVIDAD", destello dorado de la línea del cartel, destellos dorados del fondo rosa del hero (compu), bolas
+    colgando (`BOLAS_COMPU = []` en navidad.js y `.pnt-bolas` escondido) y los dibujos de los títulos (arbolito de las categorías, gorro de
+    "Los más elegidos", arbolito de "No los dejes escapar"). Las figuras sueltas ya estaban apagadas. **Queda:** la nieve del hero y la del
+    pie, la foto del hero, el cartel con sus textos (incluida la palabra "Navidad") y los textos de la promo. Los `<span>` del arbolito, los
+    dulces y el moño siguen en hero-oferta.tpl, escondidos por CSS (`display:none`). Respaldo: `respaldos/2026-12-02-antes-de-solo-nieve/`.
+    `panthera_v` → '20261202g'. **Publicado el 2026-12-02** (respaldo de lo anterior: `respaldos/2026-12-02-publicado-antes-de-subir-8/`; comprobado en la tienda real: sin dibujos y con nieve en compu, celular y categorías).
+  - **Cartel sin la palabra "Navidad"** (2026-12-02, pedido: "quitá el Navidad del cartel del hero tanto en desktop como en mobile"): `.pnt-hon-k`
+    escondido en navidad.css (sigue en hero-oferta.tpl) y sin el margen que separaba el "3x2" de esa palabra. El cartel empieza con el "3x2".
+    `panthera_v` → '20261202h'. **Publicado el 2026-12-02** sin la confirmación doble, porque el usuario la salteó de forma explícita
+    ("cuando termines subilo directamente por ftp, no me pidas confirmación"; vale solo para esa subida). Respaldo de lo anterior:
+    `respaldos/2026-12-02-publicado-antes-de-subir-9/`. Comprobado en la tienda real en compu y celular.
+
+## 🔄 Armadores al día (2026-12-13, pedido: "se quedaron sin stock, cambiaron precios o subieron productos… actualizá") — PUBLICADO
+- Stock/precios con `revisa_armadores.mjs --aplicar` (The Sun $95.000; agotados: Valija rosa, Bob Esponja, Ratatouille, Bambi navideño, Wall-E,
+  Skater boy, Estrella con circonio, Gallo Moana, Argollitas corazón big, Ear cuff florcitas multicolor).
+- **39 charms nuevos** (`sincroniza_charms.mjs --nuevos` + a mano) y **Dream catcher heart** (`drec`, foto solo en .jpg: el script ahora cae a .jpg
+  solo). Afuera: "Corazón con árbol de corazones" y "Luna y estrellas doble chapita" (en la tienda NO tienen foto, sale el ícono de cámara).
+  Arreglados a mano: Best friend cat (fondo negro) y Ruleta Mickey con rembg a fondo blanco; Muñeco de nieve (`mune`) sin la cadena de la foto
+  (`im_hd`/`im_1024` con `-original`). ⚠ **Las claves de charms y pulseras comparten espacio**: el script dio `luna` (ya era una pulsera) y la
+  pulsera nueva iba a ser `clov` (ya era un charm): revisar choques. ⚠ El script dejó una **coma doble** en armar.tpl → la sección no se arma
+  (la vista previa avisa "no se pudo renderizar"; las pruebas igual pasan con la versión publicada: mirar SIEMPRE el aviso del preview).
+- **4 pulseras nuevas** con cierres ya modelados: Cierre Minnie (`cmin`, minnie), Rígida corazones (`rcor`, corazonLiso rígida: el real tiene
+  líneas grabadas), Rígida flor (`rfl2`, florBlanca rígida), Cierre love (`clv2`, corazon).
+- **17 pares de aros nuevos** (todos pares, sin argolla 3D), con un script propio (NO `pares_tienda.py`: reescribiría el stock viejo de
+  pares.json). Cajas en `pares-cajas.json`; 9 recortados de la foto de estudio (la puesta se llevaba piel). Argollitas cubic silver (`pcus`)
+  con el hueco abierto a mano. Espiral silver se ve algo rosado (refleja la piel).
+- Pruebas actualizadas (`comun.mjs` 20 pulseras; funciones usa Love holográfico en vez de Valija; pares-ui usa `pfvm`). Subida: 173 archivos
+  por FTPS (curl `--ssl-reqd`; sin eso da 534), primero fotos y al final plantillas; respaldo en `respaldos/2026-12-13-publicado-antes-de-subir/`.
+  Un archivo dio 426 siempre hasta que se volvió a guardar. Comparado después: 173 iguales; la tienda real muestra todo.
+- **Revisión semanal automática** (2026-12-13, pedido del usuario): tarea de Windows "Panthera - revision de armadores", lunes 10:00 (si la compu
+  estaba apagada, corre al prenderla). Corre `herramientas/revision/revision-semanal.ps1`: `revisa_armadores.mjs` (SOLO LEE), informe en
+  `herramientas/revision/informes/AAAA-MM-DD.txt` y aviso de Windows ("armadores al día" / "N cambios para actualizar"). No cambia ni sube nada:
+  si hay cambios, el usuario pide "actualizá" y la subida sigue con el OK doble. `$conocidos` en el .ps1 = charms sin foto en la tienda (no cuentan).
+- Pedido del mismo día: **Rígida corazones** (último en la lista de pulseras) y **Espiral silver** (último arito) van AL FINAL de sus listas
+  (se ven peor que el resto: corazón liso en 3D / plata rosada). Local hasta que se suba.

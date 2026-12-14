@@ -3288,12 +3288,18 @@ html.pnt-en-panel .cart-item > .col > .row,
 html.pnt-en-panel .cart-item > .col > .row > .col,
 html.pnt-en-panel .cart-item > .col > .row > .col-auto,
 html.pnt-en-panel .cart-item > .col > .row > .col-auto > .row { display: contents; }
-html.pnt-en-panel .cart-item > .cart-item-image-col { grid-column: 1; grid-row: 1 / span 3; padding: 0 !important; margin: 0 !important; }
+html.pnt-en-panel .cart-item > .cart-item-image-col { grid-column: 1; grid-row: 1 / span 4; padding: 0 !important; margin: 0 !important; }
 html.pnt-en-panel .cart-item-image-col img { display: block; width: 100%; height: auto; border-radius: 12px; background: #F6F6F6; }
 html.pnt-en-panel .cart-item > .d-none.d-md-block { display: none !important; }   /* el "Borrar" de compu */
-html.pnt-en-panel .cart-item .pb-1.d-md-none { grid-column: 2 / 4; grid-row: 1; padding: 0 !important; }
+/* (2026-12-04, con el 3x2: "mirá cómo se ve el carrito") La etiqueta de la promo ("Llevá 3 y pagá 2") va en SU fila, arriba del nombre:
+   antes las dos estaban en la fila 1 y se pisaban. Sin etiqueta, esa fila queda vacía (alto 0) y todo queda como antes. */
+html.pnt-en-panel .cart-item .pb-1.d-md-none { grid-column: 2 / 4; grid-row: 1; padding: 0 28px 6px 0 !important; line-height: 0; }
 html.pnt-en-panel .cart-item .pb-1.d-md-none:not(:has(.js-cart-item-promotion-label:not(:empty))) { display: none !important; }
-html.pnt-en-panel .cart-item .font-small.mb-2 { grid-column: 2 / 4; grid-row: 1; margin: 0 28px 4px 0 !important; padding: 0 !important; }
+html.pnt-en-panel .cart-item .js-cart-item-promotion-label {   /* como la píldora "3x2" de las tarjetas */
+    margin: 0 !important; padding: 4px 9px; border-radius: 999px; background: var(--pnt-rosa-precio); color: var(--pnt-blanco);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.2; text-transform: uppercase; white-space: nowrap;
+}
+html.pnt-en-panel .cart-item .font-small.mb-2 { grid-column: 2 / 4; grid-row: 2; margin: 0 28px 4px 0 !important; padding: 0 !important; }
 html.pnt-en-panel .cart-item .font-small.mb-2 > a {
     color: var(--pnt-texto);
     font-size: 15px;
@@ -3304,8 +3310,8 @@ html.pnt-en-panel .cart-item .font-small.mb-2 > a {
     text-transform: uppercase;
 }
 html.pnt-en-panel .cart-item .font-small.mb-2 > small { display: block; margin-top: 4px; color: var(--pnt-gris); font-size: 13px; }
-html.pnt-en-panel .cart-item .d-flex.flex-column:first-of-type { grid-column: 3; grid-row: 2; align-self: center; align-items: flex-end; text-align: right; }
-html.pnt-en-panel .cart-item .cart-item-quantity { grid-column: 2; grid-row: 2; align-self: center; width: auto; max-width: none; margin: 8px 0 0 !important; padding: 0 !important; text-align: left; }
+html.pnt-en-panel .cart-item .d-flex.flex-column:first-of-type { grid-column: 3; grid-row: 3; align-self: center; align-items: flex-end; text-align: right; }
+html.pnt-en-panel .cart-item .cart-item-quantity { grid-column: 2; grid-row: 3; align-self: center; width: auto; max-width: none; margin: 8px 0 0 !important; padding: 0 !important; text-align: left; }
 html.pnt-en-panel .cart-item .js-cart-item-unit-price { display: none !important; }
 html.pnt-en-panel .cart-item .col-auto > .row > .d-flex.flex-column { display: none !important; }   /* el precio tachado repetido de compu */
 html.pnt-en-panel .cart-item .js-cart-item-subtotal.d-md-none { color: var(--pnt-texto); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }

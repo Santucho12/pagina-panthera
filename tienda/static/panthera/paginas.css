@@ -1153,12 +1153,9 @@ html .pnt-hero-oferta .pnt-hero-cartel-btn {
     .js-notification-cookie-banner [class*="col"]:last-child { flex: none; }
     .js-notification-cookie-banner .btn { min-height: 34px; padding: 0 14px; white-space: nowrap; }
 }
-/* e) Celular: "Los más elegidos" (productos con precio) pegado al hero, antes de los banners de categorías: el primer precio quedaba a casi
-      3 pantallas. En compu no cambia (ahí los banners suben tapando el hero). */
-@media (max-width: 767px) {
-    body.template-home .js-home-sections-container > .section-slider-home { order: -3; }
-    body.template-home .js-home-sections-container > [data-store="home-products-featured"] { order: -2; }
-}
+/* e) (SACADO el 2026-12-02, pedido: "se están viendo antes los más elegidos que las categorías, eso no está bien") En celular "Los más
+      elegidos" iba pegado al hero, antes de los banners de categorías. Ahora el celular tiene el mismo orden que la compu: hero, categorías
+      y después "Los más elegidos" (sección 13 de este archivo). No volver a adelantarlo. */
 /* f) Franja rosa quieta con un solo mensaje (marca.js, CAMPANA_FRANJA) */
 .pnt-barra-quieta { justify-content: center; }
 .pnt-barra-quieta .pnt-barra-pista { width: auto; animation: none !important; transform: none !important; }
